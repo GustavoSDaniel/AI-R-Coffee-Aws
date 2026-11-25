@@ -372,9 +372,9 @@ O `GlobalExceptionHandler` (`@RestControllerAdvice`) padroniza as respostas de e
 
 ## 10. Infraestrutura e deploy
 
-- **Produção:** a API e o banco **não rodam localmente** — ficam numa instância da **Oracle Cloud**, orquestrados por `infra/instance/docker-compose.prod.yml`.
-- **Proxy reverso:** o **Nginx** (`infra/nginx/conf.d/`) fica na frente da API, faz terminação TLS (Let's Encrypt/Certbot), roteia `/auth/` para o Keycloak e o restante para o container `ai-r-coffee-api`. Aplica *rate limiting* (`limit_req`, 10 req/s com burst 20).
-- **Identidade:** gerenciada pelo **Keycloak**, com tema customizado em `infra/keycloak/themes/ai-r-coffee`.
+- **Produção:** a API e o banco **não rodam localmente** — ficam numa instância da **Oracle Cloud**, orquestrados por `infra-antiga`.
+- **Proxy reverso:** o **Nginx** (`infra-antiga`) fica na frente da API, faz terminação TLS (Let's Encrypt/Certbot), roteia `/auth/` para o Keycloak e o restante para o container `ai-r-coffee-api`. Aplica *rate limiting* (`limit_req`, 10 req/s com burst 20).
+- **Identidade:** gerenciada pelo **Keycloak**, com tema customizado em `infra-antiga`.
 - **Domínio:** `api.ai-r-coffee.gustavosdaniel.com`.
 - **Imagem:** o `dockerfile` faz build em dois estágios (Maven/Temurin 21) e roda como usuário não-root (`appuser`), com `MaxRAMPercentage`, G1GC e `ExitOnOutOfMemoryError`.
 - **Acesso remoto de desenvolvimento ao banco:** feito via **túnel SSH** até a instância da Oracle Cloud (configuração externa ao código, mantida no ambiente do desenvolvedor).
