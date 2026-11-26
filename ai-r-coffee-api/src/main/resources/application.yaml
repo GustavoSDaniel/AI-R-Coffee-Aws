@@ -8,30 +8,20 @@ spring:
     virtual:
       enabled: true
 
-  datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:7071}/${POSTGRES_DB}
-    username: ${POSTGRES_USER}
-    password: ${POSTGRES_PASSWORD}
-    driver-class-name: org.postgresql.Driver
-    hikari:
-      pool-name: ai-r-coffee-apiHikariPool
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: ${JWT_ISSUER_URI:http://localhost:7072/auth/realms/ai-r-coffee-realm}
           jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:7072/auth/realms/ai-r-coffee-realm/protocol/openid-connect/certs}
+
+# Persistência serverless: DynamoDB (ver infra/lib/database-stack.ts)
+aws:
+  region: ${AWS_REGION:us-east-1}
+
+dynamodb:
+  table-name: ${DYNAMODB_TABLE_NAME:ai-r-coffee}
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html

@@ -15,11 +15,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -248,10 +244,10 @@ public interface ProductOpenApi {
                     example = "Café"
             )
             @RequestParam(required = false) String name,
-            @Parameter(description = "Parâmetros de paginação e ordenação")
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @Parameter(name = "page", description = "Número da página (inicia em 0)", in = ParameterIn.QUERY, example = "0")
+            @RequestParam(defaultValue = "0") int page,
+            @Parameter(name = "size", description = "Quantidade de itens por página", in = ParameterIn.QUERY, example = "20")
+            @RequestParam(defaultValue = "20") int size
     );
 
     @Operation(
@@ -272,10 +268,10 @@ public interface ProductOpenApi {
             @ApiResponse(responseCode = "500", description = "Erro interno do servidor", content = @Content)
     })
     ResponseEntity<Page<ProductResponse>> allProductsActive(
-            @Parameter(description = "Parâmetros de paginação e ordenação")
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @Parameter(name = "page", description = "Número da página (inicia em 0)", in = ParameterIn.QUERY, example = "0")
+            @RequestParam(defaultValue = "0") int page,
+            @Parameter(name = "size", description = "Quantidade de itens por página", in = ParameterIn.QUERY, example = "20")
+            @RequestParam(defaultValue = "20") int size
     );
 
     @Operation(
@@ -379,10 +375,10 @@ public interface ProductOpenApi {
                     example = "123e4567-e89b-12d3-a456-426614174000"
             )
             @PathVariable UUID categoryId,
-            @Parameter(description = "Parâmetros de paginação e ordenação")
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @Parameter(name = "page", description = "Número da página (inicia em 0)", in = ParameterIn.QUERY, example = "0")
+            @RequestParam(defaultValue = "0") int page,
+            @Parameter(name = "size", description = "Quantidade de itens por página", in = ParameterIn.QUERY, example = "20")
+            @RequestParam(defaultValue = "20") int size
     );
 
     @Operation(

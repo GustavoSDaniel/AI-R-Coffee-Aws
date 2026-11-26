@@ -3,14 +3,15 @@ package com.gustavosdaniel.aircoffeeapi.domain.mapping;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.request.ProductRequest;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.response.ProductResponse;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.response.ProductSummary;
-import com.gustavosdaniel.aircoffeeapi.domain.po.Category;
 import com.gustavosdaniel.aircoffeeapi.domain.po.Product;
 import org.springframework.stereotype.Component;
+
+import java.util.UUID;
 
 @Component
 public class ProductMapper {
 
-    public Product toProduct(ProductRequest request, Category category){
+    public Product toProduct(ProductRequest request, UUID categoryId){
 
         return new Product(
 
@@ -20,7 +21,7 @@ public class ProductMapper {
                 request.unitMeasure(),
                 request.price(),
                 request.imageUrl(),
-                category
+                categoryId
         );
     }
 
@@ -34,7 +35,7 @@ public class ProductMapper {
                 product.getUnitMeasure(),
                 product.getPrice(),
                 product.getImageUrl(),
-                product.getCategory().getId()
+                product.getCategoryId()
         );
     }
 

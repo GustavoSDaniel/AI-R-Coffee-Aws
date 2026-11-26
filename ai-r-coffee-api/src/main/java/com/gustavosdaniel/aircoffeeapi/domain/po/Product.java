@@ -1,48 +1,32 @@
 package com.gustavosdaniel.aircoffeeapi.domain.po;
 
 import com.gustavosdaniel.aircoffeeapi.domain.enums.UnitMeasure;
-import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
-@Entity
-@Table(name = "products")
-public class Product extends BaseEntity{
+public class Product extends BaseEntity {
 
     public Product(){}
 
-    public Product(String name, String description, Integer quantity, UnitMeasure unitMeasure, BigDecimal price, String imageUrl, Category categories) {
+    public Product(String name, String description, Integer quantity, UnitMeasure unitMeasure,
+                   BigDecimal price, String imageUrl, UUID categoryId) {
         this.name = name;
         this.description = description;
         this.quantity = quantity;
         this.unitMeasure = unitMeasure;
         this.price = price;
         this.imageUrl = imageUrl;
-        this.category = categories;
+        this.categoryId = categoryId;
     }
 
-    @Column(unique = true, nullable = false)
     private String name;
-
-    @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
-
-    @Column(nullable = false)
     private Integer quantity;
-
-    @Column(name = "unit_measure", nullable = false, length = 20)
-    @Enumerated(EnumType.STRING)
     private UnitMeasure unitMeasure;
-
-    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
-
-    @Column(name ="image_url", nullable = false)
     private String imageUrl;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
-    private Category category;
+    private UUID categoryId;
 
     public String getName() {
         return name;
@@ -62,6 +46,10 @@ public class Product extends BaseEntity{
 
     public Integer getQuantity() {
         return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
     }
 
     public UnitMeasure getUnitMeasure() {
@@ -88,11 +76,11 @@ public class Product extends BaseEntity{
         this.imageUrl = imageUrl;
     }
 
-    public Category getCategory() {
-        return category;
+    public UUID getCategoryId() {
+        return categoryId;
     }
 
-    public void setCategory(Category categories) {
-        this.category = categories;
+    public void setCategoryId(UUID categoryId) {
+        this.categoryId = categoryId;
     }
 }

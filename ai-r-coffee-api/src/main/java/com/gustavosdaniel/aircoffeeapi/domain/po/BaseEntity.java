@@ -1,40 +1,25 @@
 package com.gustavosdaniel.aircoffeeapi.domain.po;
 
 import com.gustavosdaniel.aircoffeeapi.exception.BusinessRuleException;
-import jakarta.persistence.*;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-@MappedSuperclass
+/**
+ * Atributos comuns a todas as entidades de domínio.
+ *
+ * Antes (JPA) o ciclo de vida (id/timestamps) era gerido pelo Hibernate via
+ * {@code @PrePersist}/{@code @PreUpdate}. Com DynamoDB esse papel passa para a
+ * camada de repositório, que define id e timestamps antes de persistir.
+ */
 public abstract class BaseEntity {
 
-    protected BaseEntity() {}
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-
-    @Column(nullable = false)
     private boolean active = true;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
-    @PrePersist
-    protected void onCreated(){
-
-        this.createdAt = OffsetDateTime.now();
-        this.updatedAt = OffsetDateTime.now();
-    }
-
-    @PreUpdate
-    protected void onUpdated(){
-        this.updatedAt = OffsetDateTime.now();
-    }
+    protected BaseEntity() {}
 
     public void deactivate(){
         if (!this.active) {
@@ -59,15 +44,31 @@ public abstract class BaseEntity {
         return id;
     }
 
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
     public boolean isActive() {
         return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
 
+    public void setCreatedAt(OffsetDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void setUpdatedAt(OffsetDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

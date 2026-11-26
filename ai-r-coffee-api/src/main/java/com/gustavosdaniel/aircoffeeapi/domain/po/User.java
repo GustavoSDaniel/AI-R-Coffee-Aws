@@ -1,11 +1,8 @@
 package com.gustavosdaniel.aircoffeeapi.domain.po;
 
 import com.gustavosdaniel.aircoffeeapi.domain.enums.UserRole;
-import jakarta.persistence.*;
 
-@Entity
-@Table(name = "users")
-public class User extends BaseEntity{
+public class User extends BaseEntity {
 
     public User(){}
 
@@ -16,17 +13,9 @@ public class User extends BaseEntity{
         this.role = role;
     }
 
-    @Column(name = "keycloak_id", nullable = false, unique = true)
     private String keycloakId;
-
-    @Column(nullable = false, unique = true)
     private String email;
-
-    @Column(name = "user_name", nullable = false)
     private String userName;
-
-    @Column(nullable = false, length = 50)
-    @Enumerated(EnumType.STRING)
     private UserRole role = UserRole.CONSUMER;
 
     public String getKeycloakId() {

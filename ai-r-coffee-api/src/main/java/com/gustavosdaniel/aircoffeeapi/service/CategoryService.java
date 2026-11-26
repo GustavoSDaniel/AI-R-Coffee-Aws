@@ -10,7 +10,6 @@ import com.gustavosdaniel.aircoffeeapi.repository.CategoryRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,7 +26,6 @@ public class CategoryService {
         this.categoryMapper = categoryMapper;
     }
 
-    @Transactional
     public CategoryResponse createCategory(CategoryRequest request){
 
         existsCategory(request.name());
@@ -39,7 +37,6 @@ public class CategoryService {
         return categoryMapper.toResponse(categorySaved);
     }
 
-    @Transactional(readOnly = true)
     public List<CategoryResponse> searchCategoryActive(String name){
 
         String searchTerm = (name == null) ? "" : name;
@@ -53,7 +50,6 @@ public class CategoryService {
         return categories.stream().map(categoryMapper::toResponse).toList();
     }
 
-    @Transactional(readOnly = true)
     public List<CategoryResponse> searchCategoryInactive(String name){
 
         String searchTerm = (name == null) ? "" : name;
@@ -67,7 +63,6 @@ public class CategoryService {
         return categories.stream().map(categoryMapper::toResponse).toList();
     }
 
-    @Transactional(readOnly = true)
     public List<CategoryResponse> searchAllByName(String name){
 
         String searchTerm = (name == null) ? "" : name;
@@ -81,7 +76,6 @@ public class CategoryService {
         return categories.stream().map(categoryMapper::toResponse).toList();
     }
 
-    @Transactional
     public void activateCategory(UUID id){
 
         log.info("Iniciando processo para ativar categoria {}", id);
@@ -97,7 +91,6 @@ public class CategoryService {
         log.info("Categoria ativada com sucesso");
     }
 
-    @Transactional
     public void disableCategory(UUID id){
 
         log.info("Iniciando processo para desativar a categoria {}", id);

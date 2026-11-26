@@ -5,11 +5,8 @@ import com.gustavosdaniel.aircoffeeapi.domain.dto.response.UserResponse;
 import com.gustavosdaniel.aircoffeeapi.domain.mapping.UserMapper;
 import com.gustavosdaniel.aircoffeeapi.domain.po.User;
 import com.gustavosdaniel.aircoffeeapi.service.UserService;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,12 +51,11 @@ public class UserController implements UserOpenApi {
     @GetMapping()
     public ResponseEntity<Page<UserResponse>> allUsers(
             @RequestParam(required = false) String name,
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "userName", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ){
 
-        Page<UserResponse> responses = userService.allUsersByName(name, pageable);
+        Page<UserResponse> responses = userService.allUsersByName(name, PageRequest.of(page, size));
 
         return ResponseEntity.ok(responses);
     }

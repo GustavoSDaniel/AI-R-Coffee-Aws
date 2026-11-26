@@ -13,11 +13,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -32,7 +30,6 @@ public class UserService {
         this.userMapper = userMapper;
     }
 
-    @Transactional
     public User getOrCreateCurrentUser(){
 
         Jwt jwt = currentJwt();
@@ -61,7 +58,6 @@ public class UserService {
                 });
     }
 
-    @Transactional(readOnly = true)
     public UserResponse findUserById(UUID id){
 
         log.info("Buscando usuário por id: {}", id);
@@ -73,7 +69,6 @@ public class UserService {
         return userMapper.toResponse(user);
     }
 
-    @Transactional(readOnly = true)
     public UserResponse findUserByEmail(String email){
 
         log.info("Buscando usuário por email: {}", email);
@@ -86,7 +81,6 @@ public class UserService {
         return userMapper.toResponse(user);
     }
 
-    @Transactional(readOnly = true)
     public Page<UserResponse> allUsersByName(String name, Pageable pageable){
 
         log.info("Buscando todos os usuários");
@@ -100,7 +94,6 @@ public class UserService {
         return users.map(userMapper::toResponse);
     }
 
-    @Transactional
     public void activateUser(UUID id){
 
         log.info("Ativando usuário");
@@ -115,7 +108,6 @@ public class UserService {
         log.info("Usuário ativado com sucesso");
     }
 
-    @Transactional
     public void disableUser(UUID id){
 
         log.info("Desativando usuário");

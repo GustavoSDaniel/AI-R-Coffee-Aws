@@ -6,11 +6,8 @@ import com.gustavosdaniel.aircoffeeapi.domain.dto.response.ProductResponse;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.response.ProductSummary;
 import com.gustavosdaniel.aircoffeeapi.service.ProductService;
 import jakarta.validation.Valid;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -56,22 +53,20 @@ public class ProductController implements ProductOpenApi {
     @GetMapping("/all")
     public ResponseEntity<Page<ProductResponse>> allProducts(
             @RequestParam(required = false) String name,
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ){
-        Page<ProductResponse> responses = productService.allProducts(name, pageable);
+        Page<ProductResponse> responses = productService.allProducts(name, PageRequest.of(page, size));
 
         return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/active")
     public ResponseEntity<Page<ProductResponse>> allProductsActive(
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ){
-        Page<ProductResponse> responses = productService.allProductsActive(pageable);
+        Page<ProductResponse> responses = productService.allProductsActive(PageRequest.of(page, size));
 
         return ResponseEntity.ok(responses);
     }
@@ -97,12 +92,11 @@ public class ProductController implements ProductOpenApi {
     @GetMapping("/{categoryId}/category-product")
     public ResponseEntity<Page<ProductResponse>> productsByCategory(
             @PathVariable UUID categoryId,
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC)
-            Pageable pageable
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ){
         Page<ProductResponse> responses = productService
-                .productsByCategory(pageable, categoryId);
+                .productsByCategory(PageRequest.of(page, size), categoryId);
 
         return ResponseEntity.ok(responses);
     }

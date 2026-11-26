@@ -4,7 +4,6 @@ import com.gustavosdaniel.aircoffeeapi.domain.dto.request.ProductRequest;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.response.ProductResponse;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.response.ProductSummary;
 import com.gustavosdaniel.aircoffeeapi.domain.mapping.ProductMapper;
-import com.gustavosdaniel.aircoffeeapi.domain.po.Category;
 import com.gustavosdaniel.aircoffeeapi.domain.po.Product;
 import com.gustavosdaniel.aircoffeeapi.exception.CategoryNotFoundException;
 import com.gustavosdaniel.aircoffeeapi.exception.NameExistException;
@@ -16,7 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -35,16 +33,15 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
-    @Transactional
     public ProductResponse createProduct(ProductRequest request, UUID categoryId){
 
         log.info("Criando um novo Produto");
 
         existsProduct(request.name());
 
-        Category category = getCategoryOrThrow(categoryId);
+        UUID categoryUuid = getCategoryOrThrow(categoryId);
 
-        Product newProduct = productMapper.toProduct(request, category);
+        Product newProduct = productMapper.toProduct(request, categoryUuid);
 
         Product saveProduct = productRepository.save(newProduct);
 
@@ -53,7 +50,6 @@ public class ProductService {
         return productMapper.toResponse(saveProduct);
     }
 
-    @Transactional(readOnly = true)
     public ProductResponse findProductById(UUID id){
 
         log.info("Buscando produto pelo id: {}", id);
@@ -64,7 +60,6 @@ public class ProductService {
         return productMapper.toResponse(product);
     }
 
-    @Transactional(readOnly = true)
     public Page<ProductResponse> allProducts(String name, Pageable pageable){
 
         log.info("Buscando todos os produtos cadastrados");
@@ -78,7 +73,6 @@ public class ProductService {
         return products.map(productMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public Page<ProductResponse> allProductsActive(Pageable pageable){
 
         log.info("Buscando todos os produtos ativos");
@@ -90,22 +84,20 @@ public class ProductService {
         return products.map(productMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public Page<ProductResponse> productsByCategory(Pageable pageable, UUID categoryId){
 
         log.info("Buscando produto pela categoria");
 
-        Category category = getCategoryOrThrow(categoryId);
+        UUID categoryUuid = getCategoryOrThrow(categoryId);
 
-        Page<Product> products = productRepository.findAllByCategoryAndActiveTrue(category, pageable);
+        Page<Product> products = productRepository.findAllByCategoryAndActiveTrue(categoryUuid, pageable);
 
         log.info("Total de produtos {} encontrados pela categoria: {}",
-                products.getTotalElements(), category.getName());
+                products.getTotalElements(), categoryId);
 
         return products.map(productMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public List<ProductSummary> searchProductActive(String name){
 
         String searchTerm = (name == null) ? "" : name;
@@ -117,7 +109,6 @@ public class ProductService {
         return products.stream().map(productMapper::toSummary).toList();
     }
 
-    @Transactional(readOnly = true)
     public List<ProductSummary> findProductsInactive(String name){
 
         log.info("Buscando por produtos inativos");
@@ -132,7 +123,6 @@ public class ProductService {
 
     }
 
-    @Transactional
     public void activateProduct(UUID id){
 
         log.info("Ativando Produto");
@@ -146,7 +136,6 @@ public class ProductService {
         log.info("Produto: {}, ativado com sucesso", product.getName());
     }
 
-    @Transactional
     public void disableProduct(UUID id){
 
         log.info("Desativando Produto");
@@ -160,10 +149,12 @@ public class ProductService {
         log.info("Produto: {}, desativado com sucesso", product.getName());
     }
 
-    private Category getCategoryOrThrow(UUID categoryId) {
+    private UUID getCategoryOrThrow(UUID categoryId) {
 
-        return categoryRepository.findById(categoryId)
+        categoryRepository.findById(categoryId)
                 .orElseThrow(CategoryNotFoundException::new);
+
+        return categoryId;
     }
 
     private void existsProduct(String name){
