@@ -21,7 +21,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 @Configuration
 @EnableWebSecurity
@@ -114,37 +113,16 @@ public class SecurityConfig {
 
             List<GrantedAuthority> authorities = new ArrayList<>();
 
-            Map<String, Object> realmAccess = jwt.getClaim("realm_access");
+            // Cognito expõe os grupos (ADMIN/CONSUMER) na claim `cognito:groups`.
+            List<String> groups = jwt.getClaimAsStringList("cognito:groups");
 
-            if (realmAccess != null && realmAccess.containsKey("roles")) {
-
-                List<String> roles = (List<String>) realmAccess.get("roles");
-
+            if (groups != null) {
                 authorities.addAll(
-                        roles.stream()
-                                .map(role -> new SimpleGrantedAuthority(
-                                        "ROLE_" + role.toUpperCase()))
+                        groups.stream()
+                                .map(group -> new SimpleGrantedAuthority(
+                                        "ROLE_" + group.toUpperCase()))
                                 .toList()
                 );
-            }
-
-            Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
-
-            if (resourceAccess != null) {
-
-                Map<String, Object> client = (Map<String, Object>) resourceAccess
-                        .get("ai-r-coffee-app");
-
-                if (client != null && client.containsKey("roles")) {
-
-                    List<String> roles = (List<String>) client.get("roles");
-
-                    authorities.addAll(
-                            roles.stream()
-                                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
-                                    .toList()
-                    );
-                }
             }
 
             return authorities;

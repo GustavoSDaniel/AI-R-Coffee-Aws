@@ -15,7 +15,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -35,7 +34,9 @@ public class UserService {
         Jwt jwt = currentJwt();
         String keycloakId = jwt.getSubject();
         String email = jwt.getClaimAsString("email");
-        String username = jwt.getClaimAsString("preferred_username");
+        // Cognito expõe o nome de usuário em `cognito:username` (id_token); cai no e-mail como fallback.
+        String claimedUsername = jwt.getClaimAsString("cognito:username");
+        String username = (claimedUsername == null || claimedUsername.isBlank()) ? email : claimedUsername;
         UserRole roleFromToken = extractRole(jwt);
 
         return userRepository.findByKeycloakId(keycloakId)
@@ -126,18 +127,13 @@ public class UserService {
         return (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
-    @SuppressWarnings("unchecked")
     private UserRole extractRole(Jwt jwt){
 
-        Map<String, Object> realmAccess = jwt.getClaim("realm_access");
+        // Cognito expõe os grupos (ADMIN/CONSUMER) na claim `cognito:groups`.
+        List<String> groups = jwt.getClaimAsStringList("cognito:groups");
 
-        if (realmAccess != null && realmAccess.containsKey("roles")) {
-            List<String> roles = (List<String>) realmAccess.get("roles");
-
-            if (roles.stream().anyMatch(role -> role.equalsIgnoreCase("ADMIN"))) {
-                return UserRole.ADMIN;
-            }
-
+        if (groups != null && groups.stream().anyMatch(group -> group.equalsIgnoreCase("ADMIN"))) {
+            return UserRole.ADMIN;
         }
 
         return UserRole.CONSUMER;

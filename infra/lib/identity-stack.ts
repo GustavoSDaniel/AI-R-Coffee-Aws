@@ -1,14 +1,10 @@
 import * as cdk from 'aws-cdk-lib';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
-import * as s3 from 'aws-cdk-lib/aws-s3';
-import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import { Construct } from 'constructs';
 
 export interface IdentityStackProps extends cdk.StackProps {
-    siteBucket: s3.IBucket;
     distribution: cloudfront.IDistribution;
-    apiBaseUrl?: string;
 }
 
 export class IdentityStack extends cdk.Stack {
@@ -86,35 +82,8 @@ export class IdentityStack extends cdk.Stack {
             description: 'Clientes da loja AI/R Coffee',
         });
 
-        // Gera js/config.js no deploy quebrando a dependência circular
-        const configScript = `
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-
-window.CONFIG = {
-  API_BASE_URL: isLocal
-    ? 'http://localhost:7070/api/v1'
-    : '${props.apiBaseUrl ?? 'https://api.ai-r-coffee.gustavosdaniel.com/api/v1'}',
-
-  cognito: {
-    region: '${this.region}',
-    userPoolId: '${this.userPool.userPoolId}',
-    clientId: '${this.userPoolClient.userPoolClientId}',
-    domain: '${this.cognitoDomain}'
-  },
-
-  currency: 'BRL',
-  locale: 'pt-BR',
-  pageSize: 12,
-  cartStorageKey: 'aircoffee.cart.v1'
-};
-`.trim();
-
-        new s3deploy.BucketDeployment(this, 'DeployRuntimeConfig', {
-            sources: [s3deploy.Source.data('js/config.js', configScript)],
-            destinationBucket: props.siteBucket,
-            distribution: props.distribution,
-            distributionPaths: ['/js/config.js'],
-        });
+        // A geração do js/config.js (que aponta para a URL da API) vive na ApiStack:
+        // ela enxerga Cognito + API e quebra o ciclo Cognito <-> API.
 
         new cdk.CfnOutput(this, 'UserPoolId', { value: this.userPool.userPoolId });
         new cdk.CfnOutput(this, 'UserPoolClientId', { value: this.userPoolClient.userPoolClientId });

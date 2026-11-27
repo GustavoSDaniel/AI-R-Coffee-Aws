@@ -12,8 +12,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${JWT_ISSUER_URI:http://localhost:7072/auth/realms/ai-r-coffee-realm}
-          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:7072/auth/realms/ai-r-coffee-realm/protocol/openid-connect/certs}
+          issuer-uri: ${COGNITO_ISSUER_URI:https://cognito-idp.us-east-1.amazonaws.com/us-east-1_placeholder}
 
 # Persistência serverless: DynamoDB (ver infra/lib/database-stack.ts)
 aws:

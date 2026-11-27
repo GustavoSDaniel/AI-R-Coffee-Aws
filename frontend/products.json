@@ -1,69 +1,69 @@
 {
   "content": [
-    { 
-      "id": "1", 
-      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68", 
-      "name": "Cappuccino de Avelã", 
-      "description": "Equilíbrio perfeito entre café, leite vaporizado, muita espuma e um toque artesanal de xarope de avelã.", 
-      "quantity": 40, 
-      "unitMeasure": "UNIDADE", 
-      "price": 16.50, 
-      "imageUrl": "assets/img/img1.jpg", 
+    {
+      "id": "6c358c03-04a4-40dc-be6d-fb54f18087d1",
+      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
+      "name": "Cappuccino de Avelã",
+      "description": "Equilíbrio perfeito entre café, leite vaporizado, muita espuma e um toque artesanal de xarope de avelã.",
+      "quantity": 40,
+      "unitMeasure": "UNIDADE",
+      "price": 16.50,
+      "imageUrl": "assets/img/img1.jpg",
       "active": true
     },
-    { 
-      "id": "2", 
-      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68", 
-      "name": "Flat White Australiano", 
-      "description": "Para quem ama café forte. Microespuma de leite aveludada sobre um ristretto duplo.", "quantity": 30, 
-      "unitMeasure": "UNIDADE", 
-      "price": 15.90, 
-      "imageUrl": "assets/img/img2.jpg", 
-      "active": true 
+    {
+      "id": "b15a3ab3-a506-4f8c-b304-48e94776cb8b",
+      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
+      "name": "Flat White Australiano",
+      "description": "Para quem ama café forte. Microespuma de leite aveludada sobre um ristretto duplo.", "quantity": 30,
+      "unitMeasure": "UNIDADE",
+      "price": 15.90,
+      "imageUrl": "assets/img/img2.jpg",
+      "active": true
     },
-    { 
-      "id": "3", 
-      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68", 
-      "name": "Cold Brew Artesanal", 
-      "description": "Café extraído a frio por 18 horas. Refrescante, menos ácido e com notas intensas de chocolate amargo.", 
-      "quantity": 25, 
-      "unitMeasure": "UNIDADE", 
-      "price": 18.00, 
-      "imageUrl": "assets/img/img3.jpg", 
-      "active": true 
+    {
+      "id": "8f9d45ed-1783-4798-8377-a381422c8cb2",
+      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
+      "name": "Cold Brew Artesanal",
+      "description": "Café extraído a frio por 18 horas. Refrescante, menos ácido e com notas intensas de chocolate amargo.",
+      "quantity": 25,
+      "unitMeasure": "UNIDADE",
+      "price": 18.00,
+      "imageUrl": "assets/img/img3.jpg",
+      "active": true
     },
-    { 
-      "id": "4", 
-      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68", 
-      "name": "Mocha Chocolate Belga", 
-      "description": "A união dos deuses: espresso, leite cremoso e generosas raspas de autêntico chocolate belga.", 
-      "quantity": 35, 
-      "unitMeasure": "UNIDADE", 
-      "price": 19.90, 
-      "imageUrl": "assets/img/img4.jpg", 
-      "active": true 
+    {
+      "id": "7597546e-257b-47fa-8350-637fe9e08754",
+      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
+      "name": "Mocha Chocolate Belga",
+      "description": "A união dos deuses: espresso, leite cremoso e generosas raspas de autêntico chocolate belga.",
+      "quantity": 35,
+      "unitMeasure": "UNIDADE",
+      "price": 19.90,
+      "imageUrl": "assets/img/img4.jpg",
+      "active": true
     },
-    { 
-      "id": "5", 
-      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68", 
-      "name": "Latte Caramelo Salgado", 
-      "description": "O doce do caramelo encontra a complexidade do sal marinho num latte aveludado e reconfortante.", 
-      "quantity": 45, 
-      "unitMeasure": "UNIDADE", 
-      "price": 17.50, 
-      "imageUrl": "assets/img/img5.jpg", 
-      "active": true 
+    {
+      "id": "c4c0bb0f-685d-4c83-b090-f6610bc2dd85",
+      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
+      "name": "Latte Caramelo Salgado",
+      "description": "O doce do caramelo encontra a complexidade do sal marinho num latte aveludado e reconfortante.",
+      "quantity": 45,
+      "unitMeasure": "UNIDADE",
+      "price": 17.50,
+      "imageUrl": "assets/img/img5.jpg",
+      "active": true
     },
-    { 
-      "id": "6", 
-      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68", 
-      "name": "Affogato com Baunilha", 
-      "description": "A sobremesa perfeita. Uma bola de sorvete de baunilha artesanal 'afogada' num shot quente de espresso.", 
-      "quantity": 15, 
-      "unitMeasure": "UNIDADE", 
-      "price": 22.00, 
-      "imageUrl": "assets/img/img6.jpg", 
-      "active": true 
+    {
+      "id": "bd1ec914-5602-4409-88f4-d8f9a0ba8048",
+      "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
+      "name": "Affogato com Baunilha",
+      "description": "A sobremesa perfeita. Uma bola de sorvete de baunilha artesanal 'afogada' num shot quente de espresso.",
+      "quantity": 15,
+      "unitMeasure": "UNIDADE",
+      "price": 22.00,
+      "imageUrl": "assets/img/img6.jpg",
+      "active": true
     }
   ],
   "last": true

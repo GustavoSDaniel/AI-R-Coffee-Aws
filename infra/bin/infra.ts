@@ -3,6 +3,7 @@ import * as cdk from 'aws-cdk-lib';
 import { FrontendStack } from '../lib/frontend-stack';
 import { IdentityStack } from '../lib/identity-stack';
 import { DatabaseStack } from '../lib/database-stack';
+import { ApiStack } from '../lib/api-stack';
 
 const app = new cdk.App();
 const env = {
@@ -12,10 +13,19 @@ const env = {
 
 const frontend = new FrontendStack(app, 'AirCoffee-Frontend', { env });
 
-new IdentityStack(app, 'AirCoffee-Identity', {
+const identity = new IdentityStack(app, 'AirCoffee-Identity', {
     env,
-    siteBucket: frontend.bucket,
     distribution: frontend.distribution,
 });
 
-new DatabaseStack(app, 'AirCoffee-Database', { env });
+const database = new DatabaseStack(app, 'AirCoffee-Database', { env });
+
+new ApiStack(app, 'AirCoffee-Api', {
+    env,
+    siteBucket: frontend.bucket,
+    distribution: frontend.distribution,
+    userPool: identity.userPool,
+    userPoolClient: identity.userPoolClient,
+    cognitoDomain: identity.cognitoDomain,
+    table: database.table,
+});
