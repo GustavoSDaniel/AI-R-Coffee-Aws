@@ -563,7 +563,7 @@
 
       if (!Auth.isAuthenticated()) {
         if (!Auth.available()) {
-          Utils.toast('Serviço de login indisponível (keycloak-js não carregou).', 'error');
+          Utils.toast('Serviço de login indisponível (configuração do Cognito ausente).', 'error');
           button.disabled = false;
           button.textContent = original;
           return;

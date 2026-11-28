@@ -54,6 +54,12 @@ public class TableItem {
     private String role;
     private String sub;
 
+    // pedido / item de pedido
+    private String status;
+    private BigDecimal total;
+    private String sessionId;
+    private String productId;
+
     public TableItem() {}
 
     @DynamoDbPartitionKey
@@ -238,5 +244,41 @@ public class TableItem {
 
     public void setSub(String sub) {
         this.sub = sub;
+    }
+
+    @DynamoDbAttribute("status")
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    @DynamoDbAttribute("total")
+    public BigDecimal getTotal() {
+        return total;
+    }
+
+    public void setTotal(BigDecimal total) {
+        this.total = total;
+    }
+
+    @DynamoDbAttribute("sessionId")
+    public String getSessionId() {
+        return sessionId;
+    }
+
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
+    }
+
+    @DynamoDbAttribute("productId")
+    public String getProductId() {
+        return productId;
+    }
+
+    public void setProductId(String productId) {
+        this.productId = productId;
     }
 }

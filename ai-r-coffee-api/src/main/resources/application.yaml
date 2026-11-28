@@ -17,6 +17,7 @@ spring:
 # Persistência serverless: DynamoDB (ver infra/lib/database-stack.ts)
 aws:
   region: ${AWS_REGION:us-east-1}
+  orders-topic-arn: ${ORDERS_TOPIC_ARN:}
 
 dynamodb:
   table-name: ${DYNAMODB_TABLE_NAME:ai-r-coffee}
@@ -26,5 +27,8 @@ springdoc:
     path: /swagger-ui.html
 
 stripe:
-  secret-key: ${STRIPE_SECRET_KEY}
+  secret-key: ${STRIPE_SECRET_KEY:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  secret-key-param: ${STRIPE_SECRET_KEY_PARAM:/ai-r-coffee/stripe/secret-key}
+  webhook-secret-param: ${STRIPE_WEBHOOK_SECRET_PARAM:/ai-r-coffee/stripe/webhook-secret}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}

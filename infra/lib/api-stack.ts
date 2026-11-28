@@ -6,6 +6,9 @@ import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
+import * as sns from 'aws-cdk-lib/aws-sns';
+import * as ssm from 'aws-cdk-lib/aws-ssm';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
 import * as cr from 'aws-cdk-lib/custom-resources';
@@ -19,6 +22,7 @@ export interface ApiStackProps extends cdk.StackProps {
     userPoolClient: cognito.IUserPoolClient;
     cognitoDomain: string;
     table: dynamodb.ITableV2;
+    ordersTopic: sns.ITopic;
 }
 
 /**
@@ -41,8 +45,17 @@ export class ApiStack extends cdk.Stack {
     constructor(scope: Construct, id: string, props: ApiStackProps) {
         super(scope, id, props);
 
+        // Segredos do Stripe ficam no SSM Parameter Store (SecureString), nunca no código.
+        // A API os lê em runtime via SDK (SecretsProvider): CloudFormation NÃO permite
+        // referência dinâmica {{resolve:ssm-secure:...}} em variáveis de ambiente de Lambda.
+        // Criar os parâmetros uma única vez, antes do deploy:
+        //   aws ssm put-parameter --name /ai-r-coffee/stripe/secret-key --value sk_test_... --type SecureString
+        //   aws ssm put-parameter --name /ai-r-coffee/stripe/webhook-secret --value whsec_... --type SecureString
+        const STRIPE_SECRET_KEY_PARAM = '/ai-r-coffee/stripe/secret-key';
+        const STRIPE_WEBHOOK_SECRET_PARAM = '/ai-r-coffee/stripe/webhook-secret';
+
         const fn = new lambda.DockerImageFunction(this, 'ApiFunction', {
-            description: 'API Spring Boot da loja AI/R Coffee (catálogo + checkout)',
+            description: 'API Spring Boot da loja AI/R Coffee (catálogo + checkout + webhook)',
             code: lambda.DockerImageCode.fromImageAsset(
                 path.join(__dirname, '../../ai-r-coffee-api'),
                 { file: 'Dockerfile.lambda', platform: Platform.LINUX_AMD64 }
@@ -58,11 +71,28 @@ export class ApiStack extends cdk.Stack {
                 COGNITO_ISSUER_URI: `https://cognito-idp.${this.region}.amazonaws.com/${props.userPool.userPoolId}`,
                 API_CORS_ALLOWED_ORIGINS: `https://${props.distribution.distributionDomainName}`,
                 FRONTEND_URL: `https://${props.distribution.distributionDomainName}`,
+                ORDERS_TOPIC_ARN: props.ordersTopic.topicArn,
+                STRIPE_SECRET_KEY_PARAM,
+                STRIPE_WEBHOOK_SECRET_PARAM,
             },
         });
 
-        // least-privilege: a API só lê/escreve na tabela de negócio.
+        // least-privilege: a API lê/escreve na tabela, publica no tópico de pedidos
+        // e lê os segredos do SSM (GetParameter com decriptação).
         props.table.grantReadWriteData(fn);
+        props.ordersTopic.grantPublish(fn);
+        ssm.StringParameter.fromSecureStringParameterAttributes(this, 'StripeSecretKey', {
+            parameterName: STRIPE_SECRET_KEY_PARAM,
+        }).grantRead(fn);
+        ssm.StringParameter.fromSecureStringParameterAttributes(this, 'StripeWebhookSecret', {
+            parameterName: STRIPE_WEBHOOK_SECRET_PARAM,
+        }).grantRead(fn);
+        // SecureString usa a chave KMS gerenciada aws/ssm por padrão; o grantRead
+        // acima cobre ssm:GetParameter, mas o kms:Decrypt precisa ser explícito.
+        fn.addToRolePolicy(new iam.PolicyStatement({
+            actions: ['kms:Decrypt'],
+            resources: [`arn:aws:kms:${this.region}:${this.account}:alias/aws/ssm`],
+        }));
 
         const integration = new HttpLambdaIntegration('ApiIntegration', fn);
 
@@ -142,7 +172,7 @@ export class ApiStack extends cdk.Stack {
             name: S(p.name),
             description: S(p.description),
             quantity: N(String(p.quantity)),
-            unitMeasure: S('UNIDADE'),
+            unitMeasure: S('UN'),
             price: N(p.price),
             imageUrl: S(p.imageUrl),
             categoryId: S(CATEGORY_ID),

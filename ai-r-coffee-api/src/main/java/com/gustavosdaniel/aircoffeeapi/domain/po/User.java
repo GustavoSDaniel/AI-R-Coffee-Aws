@@ -6,20 +6,20 @@ public class User extends BaseEntity {
 
     public User(){}
 
-    public User(String keycloakId, String email, String userName, UserRole role) {
-        this.keycloakId = keycloakId;
+    public User(String sub, String email, String userName, UserRole role) {
+        this.sub = sub;
         this.email = email;
         this.userName = userName;
         this.role = role;
     }
 
-    private String keycloakId;
+    private String sub;
     private String email;
     private String userName;
     private UserRole role = UserRole.CONSUMER;
 
-    public String getKeycloakId() {
-        return keycloakId;
+    public String getSub() {
+        return sub;
     }
 
     public String getEmail() {

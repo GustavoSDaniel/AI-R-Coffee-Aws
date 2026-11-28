@@ -116,4 +116,16 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleOrderNotFound(OrderNotFoundException exception){
+
+        log.warn("Pedido não encontrado {}", exception.getMessage());
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                ProblemType.ORDER_NOT_FOUND,
+                exception.getMessage()
+        );
+    }
+
 }

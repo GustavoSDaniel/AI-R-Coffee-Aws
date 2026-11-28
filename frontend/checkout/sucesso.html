@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>Pagamento aprovado · AI/R Coffee</title>
+  <title>Pagamento · AI/R Coffee</title>
   <script>
     (function () {
       try {
@@ -27,28 +27,25 @@
 </head>
 <body class="return-page">
   <main class="return-card">
-    <span class="return-icon return-icon--ok" aria-hidden="true">
+    <span class="return-icon return-icon--pending" id="return-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="36" height="36" fill="none">
-        <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
       </svg>
     </span>
-    <h1>Pedido confirmado!</h1>
-    <p>Seu pagamento foi aprovado. Obrigado por escolher a AI/R Coffee — em breve seu café chega fresquinho na sua porta.</p>
-    <p class="return-meta" id="session-id"></p>
+    <h1 id="return-title">Confirmando pagamento…</h1>
+    <p id="return-body">Estamos verificando o status do seu pedido junto à operadora. Isso leva apenas alguns instantes.</p>
+    <p class="return-meta" id="order-id"></p>
     <a class="btn btn--solid" href="../index.html#/">Voltar para a loja</a>
   </main>
 
-  <script src="../config.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
   <script src="../js/cart.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/checkout-status.js"></script>
   <script>
-    (function () {
-      var sid = new URLSearchParams(window.location.search).get('session_id');
-      if (sid) {
-        document.getElementById('session-id').textContent = 'Sessão: ' + sid;
-        // Pagamento concluído: esvazia o carrinho salvo no navegador.
-        window.Cart.clear();
-      }
-    })();
+    window.CheckoutStatus.init();
   </script>
 </body>
 </html>

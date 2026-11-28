@@ -6,7 +6,7 @@
       "name": "Cappuccino de Avelã",
       "description": "Equilíbrio perfeito entre café, leite vaporizado, muita espuma e um toque artesanal de xarope de avelã.",
       "quantity": 40,
-      "unitMeasure": "UNIDADE",
+      "unitMeasure": "UN",
       "price": 16.50,
       "imageUrl": "assets/img/img1.jpg",
       "active": true
@@ -16,7 +16,7 @@
       "categoryId": "28b747b8-c6fc-4e57-9754-4445dca70b68",
       "name": "Flat White Australiano",
       "description": "Para quem ama café forte. Microespuma de leite aveludada sobre um ristretto duplo.", "quantity": 30,
-      "unitMeasure": "UNIDADE",
+      "unitMeasure": "UN",
       "price": 15.90,
       "imageUrl": "assets/img/img2.jpg",
       "active": true
@@ -27,7 +27,7 @@
       "name": "Cold Brew Artesanal",
       "description": "Café extraído a frio por 18 horas. Refrescante, menos ácido e com notas intensas de chocolate amargo.",
       "quantity": 25,
-      "unitMeasure": "UNIDADE",
+      "unitMeasure": "UN",
       "price": 18.00,
       "imageUrl": "assets/img/img3.jpg",
       "active": true
@@ -38,7 +38,7 @@
       "name": "Mocha Chocolate Belga",
       "description": "A união dos deuses: espresso, leite cremoso e generosas raspas de autêntico chocolate belga.",
       "quantity": 35,
-      "unitMeasure": "UNIDADE",
+      "unitMeasure": "UN",
       "price": 19.90,
       "imageUrl": "assets/img/img4.jpg",
       "active": true
@@ -49,7 +49,7 @@
       "name": "Latte Caramelo Salgado",
       "description": "O doce do caramelo encontra a complexidade do sal marinho num latte aveludado e reconfortante.",
       "quantity": 45,
-      "unitMeasure": "UNIDADE",
+      "unitMeasure": "UN",
       "price": 17.50,
       "imageUrl": "assets/img/img5.jpg",
       "active": true
@@ -60,7 +60,7 @@
       "name": "Affogato com Baunilha",
       "description": "A sobremesa perfeita. Uma bola de sorvete de baunilha artesanal 'afogada' num shot quente de espresso.",
       "quantity": 15,
-      "unitMeasure": "UNIDADE",
+      "unitMeasure": "UN",
       "price": 22.00,
       "imageUrl": "assets/img/img6.jpg",
       "active": true

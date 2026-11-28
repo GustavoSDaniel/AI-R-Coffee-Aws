@@ -1,0 +1,47 @@
+flowchart LR
+    subgraph Cliente
+        U["Usuário / Navegador"]
+    end
+
+    subgraph "AWS — Borda"
+        CF["CloudFront"] --> S3["S3 - Frontend estático"]
+        API["API Gateway HTTP (throttling)"]
+    end
+
+    subgraph "AWS — Identidade"
+        COG["Amazon Cognito"]
+    end
+
+    subgraph "AWS — Computação Serverless"
+        L_API["Lambda: API (Spring Boot — catálogo, checkout, webhook)"]
+        L_CONF["Lambda: confirm-order (Java puro)"]
+        L_MAIL["Lambda: send-email (Java puro)"]
+    end
+
+    subgraph "AWS — Eventos"
+        SNS["Amazon SNS - orders"]
+        Q1["SQS - order-confirmed"]
+        Q2["SQS - notify-customer"]
+        DLQ["DLQs"]
+    end
+
+    subgraph "AWS — Dados"
+        DDB[("DynamoDB")]
+    end
+
+    subgraph "Externo"
+        STRIPE["Stripe"]
+        SES["Amazon SES"]
+    end
+
+    U --> CF
+    U --> API
+    CF --> API
+    API --> COG
+    API --> L_API --> DDB
+    L_API --> STRIPE
+    STRIPE -- webhook --> API --> L_API --> SNS
+    SNS --> Q1 --> L_CONF --> DDB
+    SNS --> Q2 --> L_MAIL --> SES
+    Q1 -.-> DLQ
+    Q2 -.-> DLQ

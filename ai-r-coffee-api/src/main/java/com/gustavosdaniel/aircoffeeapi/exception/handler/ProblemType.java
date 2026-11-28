@@ -34,6 +34,11 @@ public enum ProblemType {
     USER_NOT_FOUND(
             "urn:ai-r-coffee:user-not-found",
             "Usuário não encontrado"
+    ),
+
+    ORDER_NOT_FOUND(
+            "urn:ai-r-coffee:order-not-found",
+            "Pedido não encontrado"
     );
 
     private final URI uri;

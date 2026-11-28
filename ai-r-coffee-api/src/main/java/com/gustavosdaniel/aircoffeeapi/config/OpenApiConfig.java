@@ -41,6 +41,6 @@ public class OpenApiConfig {
                 .type(SecurityScheme.Type.HTTP)
                 .scheme("bearer")
                 .bearerFormat("JWT")
-                .description("Token JWT emitido pelo Keycloak — cole só o token, sem o prefixo 'Bearer '.");
+                .description("Token JWT emitido pelo Cognito — cole só o token, sem o prefixo 'Bearer '.");
     }
 }

@@ -73,18 +73,18 @@ frontend/
 ├── css/
 │   └── styles.css          # Design system, temas e responsividade
 ├── js/
-│   ├── config.js           # Config de ambiente (URLs da API, Keycloak, pageSize)
+│   ├── config.js           # Config de ambiente (URLs da API, Cognito, pageSize)
 │   ├── utils.js            # Helpers (BRL, escape, normalize, placeholder, toast)
 │   ├── cart.js             # Carrinho persistido em localStorage
 │   ├── api.js              # Cliente HTTP + merge/fallback do catálogo
-│   ├── auth.js             # Autenticação via Keycloak (OIDC + PKCE)
+│   ├── auth.js             # Autenticação via Cognito (OAuth 2.0 + PKCE)
 │   ├── theme.js            # Alternância de tema claro/escuro
 │   └── app.js              # Roteador (hash) + renderização das páginas
 ├── assets/
 │   ├── img/                # Imagens dos produtos e o diagrama de arquitetura BFF
 │   └── videos/             # Vídeo de apresentação auto-hospedado (apresentacao.mp4)
 └── checkout/
-    ├── sucesso.html        # Retorno de pagamento aprovado (Stripe)
+    ├── sucesso.html        # Retorno de pagamento: consulta o status real do pedido na API
     └── cancelado.html      # Retorno de pagamento cancelado (Stripe)
 ```
 
@@ -120,9 +120,9 @@ js/config.js → js/utils.js → js/cart.js → js/api.js → js/auth.js → js/
 
 ### 🔐 Login e checkout reais
 
-- Autenticação via **Keycloak** (OIDC, fluxo **PKCE S256**, escopo `openid profile email`).
+- Autenticação via **Amazon Cognito** (OAuth 2.0 Authorization Code + **PKCE S256**, escopo `openid profile email`).
 - Checkout via **Stripe**: o front cria a sessão de pagamento e redireciona para a página segura da Stripe. O **preço cobrado sempre vem do banco** — nunca é calculado no navegador.
-- Retorno tratado em `/checkout/sucesso` (limpa o carrinho) e `/checkout/cancelado`.
+- Retorno tratado em `/checkout/sucesso` (consulta o **status real do pedido** na API via `order_id` e só então limpa o carrinho) e `/checkout/cancelado`.
 
 ### 🎬 Página "Como Fiz" com vídeo auto-hospedado
 
@@ -168,8 +168,8 @@ npx serve .
 
 O `js/config.js` decide automaticamente as URLs pelo host:
 
-- **localhost** → aponta para a API e o Keycloak locais;
-- **produção** → aponta para a API publicada.
+- **localhost** → aponta para a API e o Cognito locais;
+- **produção** → aponta para a API publicada (e o Cognito na região da conta).
 
 Para rodar apenas a vitrine (sem backend), basta o `products.json` — o fallback garante que a loja carregue normalmente.
 
@@ -177,4 +177,4 @@ Para rodar apenas a vitrine (sem backend), basta o `products.json` — o fallbac
 
 ## 7. Deploy
 
-O front-end é um site estático, hospedado na **Vercel**, que atua como **CDN** na entrega: os arquivos (HTML, CSS, JS e imagens) são servidos das bordas, próximos do usuário — exatamente o papel que uma CDN cumpre na arquitetura headless.
+O front-end é um site estático, hospedado na **AWS** via **S3 + CloudFront** (CDN). O `config.js` é gerado no deploy pelo CDK (`ApiStack`), injetando a URL da API e os parâmetros do Cognito. Os arquivos (HTML, CSS, JS e imagens) são servidos das bordas do CloudFront, próximos do usuário — exatamente o papel que uma CDN cumpre na arquitetura headless.

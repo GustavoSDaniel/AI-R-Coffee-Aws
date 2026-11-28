@@ -70,6 +70,12 @@ public class SecurityConfig {
                         //checkout
                         .requestMatchers(HttpMethod.POST, "/api/v1/checkout/session").authenticated()
 
+                        //pedidos do usuário logado
+                        .requestMatchers("/api/v1/orders/**").authenticated()
+
+                        //webhook do Stripe (validado por assinatura, não por JWT)
+                        .requestMatchers(HttpMethod.POST, "/webhook/stripe").permitAll()
+
 
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -81,7 +87,7 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value("${API_CORS_ALLOWED_ORIGINS}") String allowedOrigins
+            @Value("${API_CORS_ALLOWED_ORIGINS:}") String allowedOrigins
     ) {
 
         if (allowedOrigins == null) allowedOrigins = "";

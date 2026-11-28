@@ -1,16 +1,25 @@
 package com.gustavosdaniel.aircoffeeapi.service;
 
 import com.gustavosdaniel.aircoffeeapi.domain.dto.request.CheckoutRequest;
+import com.gustavosdaniel.aircoffeeapi.domain.enums.OrderStatus;
+import com.gustavosdaniel.aircoffeeapi.domain.po.Order;
+import com.gustavosdaniel.aircoffeeapi.domain.po.OrderItem;
 import com.gustavosdaniel.aircoffeeapi.domain.po.Product;
 import com.gustavosdaniel.aircoffeeapi.exception.BusinessRuleException;
+import com.gustavosdaniel.aircoffeeapi.repository.OrderRepository;
 import com.gustavosdaniel.aircoffeeapi.repository.ProductRepository;
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 
 @Service
@@ -20,26 +29,58 @@ public class CheckoutService {
     private String frontendUrl;
 
     private final ProductRepository productRepository;
+    private final OrderRepository orderRepository;
 
-    public CheckoutService(ProductRepository productRepository) {
+    public CheckoutService(ProductRepository productRepository, OrderRepository orderRepository) {
         this.productRepository = productRepository;
+        this.orderRepository = orderRepository;
     }
 
     public String createCheckoutSession(CheckoutRequest request) throws StripeException {
 
+        // O orderId é gerado ANTES da sessão e vira o client_reference_id do Stripe,
+        // costurando o pedido ao webhook de confirmação (docs/MIGRATION_PLAN.md §6.1).
+        UUID orderId = UUID.randomUUID();
+
+        List<OrderItem> items = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+
         SessionCreateParams.Builder paramsBuilder = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl(frontendUrl + "/checkout/sucesso?session_id={CHECKOUT_SESSION_ID}")
+                .setClientReferenceId(orderId.toString())
+                .setSuccessUrl(frontendUrl + "/checkout/sucesso?order_id=" + orderId + "&session_id={CHECKOUT_SESSION_ID}")
                 .setCancelUrl(frontendUrl + "/checkout/cancelado");
 
         for (CheckoutRequest.CartItem item : request.items()) {
 
             Product product = getAndValidateProduct(item);
+            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(item.quantity())));
+            items.add(new OrderItem(
+                    product.getId(),
+                    product.getName(),
+                    product.getPrice(),
+                    item.quantity(),
+                    product.getCategoryId()
+            ));
+
             SessionCreateParams.LineItem lineItem = createStripeLineItem(product, item.quantity());
             paramsBuilder.addLineItem(lineItem);
         }
 
         Session session = Session.create(paramsBuilder.build());
+
+        // Persiste o pedido como PENDING; o status só avança para PAID no webhook
+        // (confirm-order), mantendo a confirmação de pagamento fora do fluxo síncrono.
+        Order order = new Order();
+        order.setId(orderId);
+        order.setCustomerSub(currentJwt().getSubject());
+        order.setCustomerEmail(currentJwt().getClaimAsString("email"));
+        order.setStatus(OrderStatus.PENDING);
+        order.setTotal(total);
+        order.setSessionId(session.getId());
+        order.setItems(items);
+        orderRepository.save(order);
+
         return session.getUrl();
     }
 
@@ -77,5 +118,9 @@ public class CheckoutService {
                                 .build()
                 )
                 .build();
+    }
+
+    private Jwt currentJwt() {
+        return (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 }

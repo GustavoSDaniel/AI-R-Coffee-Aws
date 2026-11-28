@@ -156,6 +156,11 @@ window.Api = (() => {
 
     createCheckoutSession(items, token) {
       return request('/checkout/session', { method: 'POST', body: { items }, token });
+    },
+
+    // Consulta o status real do pedido (usado pela página de sucesso).
+    getOrder(orderId, token) {
+      return request(`/orders/${encodeURIComponent(orderId)}`, { token });
     }
   };
 })();

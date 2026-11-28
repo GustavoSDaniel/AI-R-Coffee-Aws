@@ -560,6 +560,8 @@ p { margin: 0; }
 }
 .return-icon--ok { background: var(--success); }
 .return-icon--warn { background: var(--terracotta); }
+.return-icon--pending { background: var(--gold, #c9a24b); }
+.return-icon--error { background: var(--terracotta); }
 .return-card h1 { font-size: 1.7rem; color: var(--heading); margin-bottom: 10px; }
 .return-card p { color: var(--ink-soft); line-height: 1.6; }
 .return-meta { margin-top: 12px; font-size: 0.78rem; color: var(--ink-soft); word-break: break-all; }

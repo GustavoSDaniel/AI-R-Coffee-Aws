@@ -28,9 +28,9 @@ public class UserRepository {
         this.table = table;
     }
 
-    public Optional<User> findByKeycloakId(String keycloakId) {
+    public Optional<User> findBySub(String sub) {
         TableItem item = table.getItem(Key.builder()
-                .partitionValue("USER#" + keycloakId)
+                .partitionValue("USER#" + sub)
                 .sortValue(SK_META)
                 .build());
 
@@ -81,16 +81,16 @@ public class UserRepository {
 
     private TableItem toItem(User user) {
         TableItem item = new TableItem();
-        item.setPk("USER#" + user.getKeycloakId());
+        item.setPk("USER#" + user.getSub());
         item.setSk(SK_META);
         item.setGsi1pk("EMAIL#" + user.getEmail().toLowerCase());
-        item.setGsi1sk("USER#" + user.getKeycloakId());
+        item.setGsi1sk("USER#" + user.getSub());
         item.setItemType(ITEM_TYPE);
         item.setId(user.getId().toString());
         item.setEmail(user.getEmail());
         item.setUserName(user.getUserName());
         item.setRole(user.getRole().name());
-        item.setSub(user.getKeycloakId());
+        item.setSub(user.getSub());
         item.setActive(user.isActive());
         item.setCreatedAt(user.getCreatedAt().toString());
         item.setUpdatedAt(user.getUpdatedAt().toString());

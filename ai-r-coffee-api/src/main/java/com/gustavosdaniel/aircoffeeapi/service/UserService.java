@@ -32,14 +32,14 @@ public class UserService {
     public User getOrCreateCurrentUser(){
 
         Jwt jwt = currentJwt();
-        String keycloakId = jwt.getSubject();
+        String sub = jwt.getSubject();
         String email = jwt.getClaimAsString("email");
         // Cognito expõe o nome de usuário em `cognito:username` (id_token); cai no e-mail como fallback.
         String claimedUsername = jwt.getClaimAsString("cognito:username");
         String username = (claimedUsername == null || claimedUsername.isBlank()) ? email : claimedUsername;
         UserRole roleFromToken = extractRole(jwt);
 
-        return userRepository.findByKeycloakId(keycloakId)
+        return userRepository.findBySub(sub)
                 .map(existUser -> {
 
                     if (existUser.getRole() != roleFromToken){ existUser.setRole(roleFromToken);
@@ -50,7 +50,7 @@ public class UserService {
                 })
                 .orElseGet(() -> {
                     User newUser = new User(
-                            keycloakId, email, username, roleFromToken
+                            sub, email, username, roleFromToken
                     );
 
                     log.info("Usuário criado com sucesso");
