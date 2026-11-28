@@ -130,79 +130,153 @@ export class ApiStack extends cdk.Stack {
     }
 
     /**
-     * Semeia a tabela com a categoria e os produtos da vitrine. UUIDs fixos para
-     * casar com `frontend/products.json` (mesma categoria, mesmos produtos).
+     * Semeia a tabela com o catálogo da vitrine (3 categorias + 25 produtos).
+     * UUIDs fixos para casar com `frontend/products.json` (fallback) e com as
+     * imagens `assets/img/img*.jpg` servidas pelo frontend.
+     *
+     * O `onUpdate` repete a escrita em todo re-deploy: `PutRequest` é idempotente
+     * (sobrescreve a mesma PK/SK), e os `DeleteRequest` dos itens do seed antigo
+     * são no-ops depois da primeira migração — mantém a tabela convergente.
      */
     private seedData(table: dynamodb.ITableV2): void {
-        const CATEGORY_ID = '28b747b8-c6fc-4e57-9754-4445dca70b68';
-        const NOW = '2026-11-27T10:00:00Z';
+        const NOW = '2026-11-28T00:00:00Z';
 
         const S = (v: string) => ({ S: v });
         const N = (v: string) => ({ N: v });
         const BOOL = (v: boolean) => ({ BOOL: v });
 
-        const categoryItem = {
-            PK: S(`CAT#${CATEGORY_ID}`),
-            SK: S('META'),
-            itemType: S('CATEGORY'),
-            id: S(CATEGORY_ID),
-            name: S('Bebidas Quentes'),
-            description: S('Cafés, chás e chocolate quente'),
-            active: BOOL(true),
-            createdAt: S(NOW),
-            updatedAt: S(NOW),
-        };
+        // ── Categorias ─────────────────────────────────────────────────────
+        const CAFE = '0cc5fb9e-93a6-4251-ac87-0ba755d729d2';
+        const ACESSORIOS = '6356afbf-81b4-4322-8f04-d2fa86a44176';
+        const LIFESTYLE = 'a53f6849-37eb-4450-a7ca-dd00a22b68f9';
 
-        const products = [
-            { id: '6c358c03-04a4-40dc-be6d-fb54f18087d1', name: 'Cappuccino de Avelã', description: 'Equilíbrio perfeito entre café, leite vaporizado, muita espuma e um toque artesanal de xarope de avelã.', price: '16.50', quantity: 40, imageUrl: 'assets/img/img1.jpg' },
-            { id: 'b15a3ab3-a506-4f8c-b304-48e94776cb8b', name: 'Flat White Australiano', description: 'Para quem ama café forte. Microespuma de leite aveludada sobre um ristretto duplo.', price: '15.90', quantity: 30, imageUrl: 'assets/img/img2.jpg' },
-            { id: '8f9d45ed-1783-4798-8377-a381422c8cb2', name: 'Cold Brew Artesanal', description: 'Café extraído a frio por 18 horas. Refrescante, menos ácido e com notas intensas de chocolate amargo.', price: '18.00', quantity: 25, imageUrl: 'assets/img/img3.jpg' },
-            { id: '7597546e-257b-47fa-8350-637fe9e08754', name: 'Mocha Chocolate Belga', description: 'A união dos deuses: espresso, leite cremoso e generosas raspas de autêntico chocolate belga.', price: '19.90', quantity: 35, imageUrl: 'assets/img/img4.jpg' },
-            { id: 'c4c0bb0f-685d-4c83-b090-f6610bc2dd85', name: 'Latte Caramelo Salgado', description: 'O doce do caramelo encontra a complexidade do sal marinho num latte aveludado e reconfortante.', price: '17.50', quantity: 45, imageUrl: 'assets/img/img5.jpg' },
-            { id: 'bd1ec914-5602-4409-88f4-d8f9a0ba8048', name: 'Affogato com Baunilha', description: 'A sobremesa perfeita. Uma bola de sorvete de baunilha artesanal afogada num shot quente de espresso.', price: '22.00', quantity: 15, imageUrl: 'assets/img/img6.jpg' },
+        const categories = [
+            { id: CAFE, name: 'Café', description: 'Grãos e pó selecionados de torrefações especiais, para todos os métodos de preparo.' },
+            { id: ACESSORIOS, name: 'Acessórios', description: 'Equipamentos e utensílios para preparar o café perfeito em casa.' },
+            { id: LIFESTYLE, name: 'Lifestyle', description: 'Leve a paixão pelo café para o seu dia a dia com itens exclusivos e colecionáveis da AI/R Coffee.' },
         ];
 
-        const productItems = products.map((p) => ({
-            PK: S(`CAT#${CATEGORY_ID}`),
-            SK: S(`PROD#${p.id}`),
-            GSI1PK: S(`PROD#${p.id}`),
-            GSI1SK: S(`CAT#${CATEGORY_ID}`),
-            itemType: S('PRODUCT'),
-            id: S(p.id),
-            name: S(p.name),
-            description: S(p.description),
-            quantity: N(String(p.quantity)),
-            unitMeasure: S('UN'),
-            price: N(p.price),
-            imageUrl: S(p.imageUrl),
-            categoryId: S(CATEGORY_ID),
+        // ── Produtos ───────────────────────────────────────────────────────
+        const products = [
+            // Café
+            { id: '6493ebb8-e5e2-46c1-b05b-103f6b54d2e2', categoryId: CAFE, name: 'Cappuccino de Avelã', description: 'Equilíbrio perfeito entre café, leite vaporizado, muita espuma e um toque artesanal de xarope de avelã.', price: '16.50', quantity: 40, unitMeasure: 'UN', imageUrl: 'assets/img/img1.jpg' },
+            { id: '0bb5704d-c153-4f07-bc27-38a542ec781b', categoryId: CAFE, name: 'Flat White Australiano', description: 'Para quem ama café forte. Microespuma de leite aveludada sobre um ristretto duplo.', price: '15.90', quantity: 30, unitMeasure: 'UN', imageUrl: 'assets/img/img2.jpg' },
+            { id: '44153c1a-cf09-42b1-be8c-dca5ba0b7c79', categoryId: CAFE, name: 'Cold Brew Artesanal', description: 'Café extraído a frio por 18 horas. Refrescante, menos ácido e com notas intensas de chocolate amargo.', price: '18.00', quantity: 25, unitMeasure: 'UN', imageUrl: 'assets/img/img3.jpg' },
+            { id: '49df0504-c16d-47cb-a8f6-b9852295e041', categoryId: CAFE, name: 'Mocha Chocolate Belga', description: 'A união dos deuses: espresso, leite cremoso e generosas raspas de autêntico chocolate belga.', price: '19.90', quantity: 35, unitMeasure: 'UN', imageUrl: 'assets/img/img4.jpg' },
+            { id: '28682d05-831b-4079-94dd-57457e63a26c', categoryId: CAFE, name: 'Irish Coffee Clássico', description: 'Bebida quente revigorante combinando café, whiskey irlandês e uma coroa de creme de leite batido.', price: '28.90', quantity: 10, unitMeasure: 'UN', imageUrl: 'assets/img/img7.jpg' },
+            { id: '52000fbf-f64d-4b57-b822-00be7f991dca', categoryId: CAFE, name: 'Matcha Latte', description: 'Alternativa zen. Chá verde em pó japonês (Matcha) diluído em leite vaporizado, doce e herbáceo.', price: '18.50', quantity: 30, unitMeasure: 'UN', imageUrl: 'assets/img/img8.jpg' },
+
+            // Acessórios
+            { id: '3fadb581-3b89-4a72-9957-e777d931b16b', categoryId: ACESSORIOS, name: 'Prensa Francesa de Vidro', description: 'Cafeteira clássica de 600ml em vidro borossilicato para extrações ricas em óleos essenciais.', price: '149.90', quantity: 12, unitMeasure: 'UN', imageUrl: 'assets/img/img9.jpg' },
+            { id: '0b39a095-df89-4f49-b258-30c7108850ec', categoryId: ACESSORIOS, name: 'Chaleira Bico de Ganso Inox', description: 'Controle total do fluxo de água. Essencial para métodos coados manuais como V60 e Chemex.', price: '220.00', quantity: 8, unitMeasure: 'UN', imageUrl: 'assets/img/img10.jpg' },
+            { id: 'f0a941e7-36aa-4438-a0e5-fc63a961e560', categoryId: ACESSORIOS, name: 'Moedor Manual de Cerâmica', description: 'Mós cônicas de cerâmica para uma moagem consistente e sem aquecer os grãos.', price: '189.90', quantity: 15, unitMeasure: 'UN', imageUrl: 'assets/img/img11.jpg' },
+            { id: 'e6a364d6-bbf1-4e09-acd4-630b22e81bb4', categoryId: ACESSORIOS, name: 'Balança Digital com Timer', description: 'Precisão de 0.1g e cronômetro integrado para garantir a receita perfeita em cada xícara.', price: '115.00', quantity: 20, unitMeasure: 'UN', imageUrl: 'assets/img/img12.jpg' },
+            { id: '4d19027e-c124-44ca-87ec-77e0294dcf74', categoryId: ACESSORIOS, name: 'Copo Térmico Parede Dupla', description: 'Mantém o café quente por até 4h sem queimar a mão por fora. Design minimalista.', price: '85.00', quantity: 25, unitMeasure: 'UN', imageUrl: 'assets/img/img13.jpg' },
+            { id: '4b65d988-c6ff-42e2-9712-87ac2d60201e', categoryId: ACESSORIOS, name: 'Filtro Hario V60 Vidro', description: 'O famoso método japonês com ranhuras em espiral para extrações limpas e equilibradas.', price: '135.00', quantity: 14, unitMeasure: 'UN', imageUrl: 'assets/img/img14.jpg' },
+            { id: '27c4d899-becb-4546-af0b-8953f3d68134', categoryId: ACESSORIOS, name: 'Tamper 58mm Madeira Nobre', description: 'Aperte o pó no porta-filtro com precisão. Base em inox flat e cabo ergonômico.', price: '160.00', quantity: 10, unitMeasure: 'UN', imageUrl: 'assets/img/img15.jpg' },
+            { id: '9e1f131e-3d25-4682-9a97-f72ff5669b80', categoryId: ACESSORIOS, name: 'Jarra Leiteira Pitcher', description: 'Jarra de inox (350ml) com bico perfeito para treinar e criar desenhos incríveis de Latte Art.', price: '75.00', quantity: 22, unitMeasure: 'UN', imageUrl: 'assets/img/img16.jpg' },
+            { id: '08d78398-ce75-477a-956b-1033e99fd469', categoryId: ACESSORIOS, name: 'Aeropress Original', description: 'Versátil e indestrutível. Uma mistura de imersão e pressão que faz o melhor café para viagens.', price: '320.00', quantity: 7, unitMeasure: 'UN', imageUrl: 'assets/img/img17.jpg' },
+            { id: '69ee394b-db02-4875-bd9c-382b7284b8f8', categoryId: ACESSORIOS, name: 'Kit Filtros de Papel (100un)', description: 'Filtros naturais não branqueados que não deixam gosto residual de papel no seu café.', price: '35.00', quantity: 100, unitMeasure: 'KIT', imageUrl: 'assets/img/img18.jpg' },
+
+            // Lifestyle
+            { id: '0942487f-6519-4116-a6fe-8692b966f9d8', categoryId: LIFESTYLE, name: 'Pelúcia Grão de Café Kawaii', description: 'Um grão de café de pelúcia superfofo de 20cm com olhinhos e bochechas rosadas.', price: '65.00', quantity: 15, unitMeasure: 'UN', imageUrl: 'assets/img/img19.jpg' },
+            { id: 'd8dde74c-a015-466b-8b84-d93243870360', categoryId: LIFESTYLE, name: 'Caneca Capivara Barista', description: 'Cerâmica artesanal com uma ilustração exclusiva de uma capivara coando café.', price: '55.00', quantity: 25, unitMeasure: 'UN', imageUrl: 'assets/img/img20.jpg' },
+            { id: '551380e0-38c8-4f4e-86b9-079d734ba0cb', categoryId: LIFESTYLE, name: 'Pin de Metal Latte Art', description: 'Broche esmaltado para enfeitar mochilas, jaquetas e o seu avental de barista.', price: '25.00', quantity: 40, unitMeasure: 'UN', imageUrl: 'assets/img/img21.jpg' },
+            { id: 'e4651455-7cea-47b1-8b86-2831e0f3babb', categoryId: LIFESTYLE, name: 'Ecobag Powered by Coffee', description: 'Sacola de algodão sustentável com alças reforçadas e estampa tipográfica.', price: '45.00', quantity: 35, unitMeasure: 'UN', imageUrl: 'assets/img/img22.jpg' },
+            { id: '4a7dd9a8-b376-4159-8c51-cffcafa5dfa6', categoryId: LIFESTYLE, name: 'Colherzinha Pata de Gato', description: 'Colher de sobremesa/café em inox com detalhe de cerâmica imitando uma patinha de gato.', price: '18.90', quantity: 50, unitMeasure: 'UN', imageUrl: 'assets/img/img23.jpg' },
+            { id: 'be99f1bf-0ba8-4be2-bba8-a05601c60368', categoryId: LIFESTYLE, name: 'Chaveiro Mini Prensa Francesa', description: 'Uma miniatura perfeita de cafeteira para te acompanhar nas chaves de casa.', price: '22.00', quantity: 28, unitMeasure: 'UN', imageUrl: 'assets/img/img24.jpg' },
+            { id: '6ee16d7c-e47a-4213-bd19-93a043b40fde', categoryId: LIFESTYLE, name: 'Vela Aromática Vanilla Latte', description: 'Transforme sua casa numa cafeteria! Vela de cera de soja que queima por 30 horas.', price: '79.90', quantity: 18, unitMeasure: 'UN', imageUrl: 'assets/img/img25.jpg' },
+            { id: '47aea5df-ceb3-4369-ab61-99289a166588', categoryId: LIFESTYLE, name: 'Adesivos Fofos de Cafeteria', description: "Cartela com 15 adesivos à prova d'água para colar no notebook ou na garrafa térmica.", price: '15.00', quantity: 100, unitMeasure: 'KIT', imageUrl: 'assets/img/img26.jpg' },
+            { id: '87551dec-8ad6-46fe-a4fc-921624d81644', categoryId: LIFESTYLE, name: 'Garrafa Térmica Gatinho 300ml', description: 'Garrafa compacta com tampa em formato de orelhas de gato. Para levar o café com muito charme.', price: '89.90', quantity: 12, unitMeasure: 'UN', imageUrl: 'assets/img/img27.jpg' },
+        ];
+
+        const categoryItems = categories.map((c) => ({
+            PK: S(`CAT#${c.id}`),
+            SK: S('META'),
+            itemType: S('CATEGORY'),
+            id: S(c.id),
+            name: S(c.name),
+            description: S(c.description),
             active: BOOL(true),
             createdAt: S(NOW),
             updatedAt: S(NOW),
         }));
 
-        const seed = new cr.AwsCustomResource(this, 'SeedData', {
-            resourceType: 'Custom::SeedDynamoDb',
-            installLatestAwsSdk: false,
-            onCreate: {
-                service: 'dynamodb',
-                action: 'BatchWriteItem',
-                parameters: {
-                    RequestItems: {
-                        [table.tableName]: [categoryItem, ...productItems].map((item) => ({
-                            PutRequest: { Item: item },
-                        })),
+        const productItems = products.map((p) => ({
+            PK: S(`CAT#${p.categoryId}`),
+            SK: S(`PROD#${p.id}`),
+            GSI1PK: S(`PROD#${p.id}`),
+            GSI1SK: S(`CAT#${p.categoryId}`),
+            itemType: S('PRODUCT'),
+            id: S(p.id),
+            name: S(p.name),
+            description: S(p.description),
+            quantity: N(String(p.quantity)),
+            unitMeasure: S(p.unitMeasure),
+            price: N(p.price),
+            imageUrl: S(p.imageUrl),
+            categoryId: S(p.categoryId),
+            active: BOOL(true),
+            createdAt: S(NOW),
+            updatedAt: S(NOW),
+        }));
+
+        // Itens do seed antigo (categoria "Bebidas Quentes" + 6 produtos) a remover.
+        // São no-ops caso já não existam; mantêm a tabela convergente.
+        const oldCategoryId = '28b747b8-c6fc-4e57-9754-4445dca70b68';
+        const oldProductIds = [
+            '6c358c03-04a4-40dc-be6d-fb54f18087d1',
+            'b15a3ab3-a506-4f8c-b304-48e94776cb8b',
+            '8f9d45ed-1783-4798-8377-a381422c8cb2',
+            '7597546e-257b-47fa-8350-637fe9e08754',
+            'c4c0bb0f-685d-4c83-b090-f6610bc2dd85',
+            'bd1ec914-5602-4409-88f4-d8f9a0ba8048',
+        ];
+        const deleteRequests = [
+            { PK: S(`CAT#${oldCategoryId}`), SK: S('META') },
+            ...oldProductIds.map((id) => ({ PK: S(`CAT#${oldCategoryId}`), SK: S(`PROD#${id}`) })),
+        ];
+
+        const writes = [
+            ...deleteRequests.map((Key) => ({ DeleteRequest: { Key } })),
+            ...categoryItems.map((Item) => ({ PutRequest: { Item } })),
+            ...productItems.map((Item) => ({ PutRequest: { Item } })),
+        ];
+
+        // BatchWriteItem aceita até 25 requisições por chamada; dividimos em lotes.
+        const CHUNK = 25;
+        const chunks: Array<typeof writes> = [];
+        for (let i = 0; i < writes.length; i += CHUNK) {
+            chunks.push(writes.slice(i, i + CHUNK));
+        }
+
+        chunks.forEach((chunk, idx) => {
+            const seed = new cr.AwsCustomResource(this, `SeedData${idx}`, {
+                resourceType: 'Custom::SeedDynamoDb',
+                installLatestAwsSdk: false,
+                onCreate: {
+                    service: 'dynamodb',
+                    action: 'BatchWriteItem',
+                    parameters: {
+                        RequestItems: { [table.tableName]: chunk },
+                    },
+                    physicalResourceId: cr.PhysicalResourceId.of(`ai-r-coffee-seed-v2-${idx}`),
+                },
+                onUpdate: {
+                    service: 'dynamodb',
+                    action: 'BatchWriteItem',
+                    parameters: {
+                        RequestItems: { [table.tableName]: chunk },
                     },
                 },
-                physicalResourceId: cr.PhysicalResourceId.of('ai-r-coffee-seed-v1'),
-            },
-            policy: cr.AwsCustomResourcePolicy.fromSdkCalls({
-                resources: [table.tableArn],
-            }),
-        });
+                policy: cr.AwsCustomResourcePolicy.fromSdkCalls({
+                    resources: [table.tableArn],
+                }),
+            });
 
-        // Garante que o seed só roda depois que a tabela existir.
-        seed.node.addDependency(table);
+            // Garante que o seed só roda depois que a tabela existir.
+            seed.node.addDependency(table);
+        });
     }
 
     /**
@@ -236,6 +310,11 @@ window.CONFIG = {
             destinationBucket: props.siteBucket,
             distribution: props.distribution,
             distributionPaths: ['/js/config.js'],
+            // Sem prune: este deploy só adiciona/atualiza o config.js. Com o
+            // padrão (prune=true) ele apagaria todo o restante do frontend
+            // enviado pelo FrontendStack.DeploySite (a ApiStack é deployada
+            // depois e apagaria o bucket inteiro, deixando só o config.js).
+            prune: false,
         });
     }
 }

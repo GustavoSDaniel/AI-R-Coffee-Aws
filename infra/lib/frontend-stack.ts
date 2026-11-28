@@ -31,12 +31,18 @@ export class FrontendStack extends cdk.Stack {
         new s3deploy.BucketDeployment(this, 'DeploySite', {
             sources: [
                 s3deploy.Source.asset(path.join(__dirname, '../../frontend'), {
-                    exclude: ['js/config.js'],
+                    // config.js é gerado no deploy pela ApiStack; node_modules e
+                    // test/ são dependências de desenvolvimento (Jest) que não
+                    // pertencem ao site e inflam o asset para ~214 MB.
+                    exclude: ['js/config.js', 'node_modules/**', 'test/**'],
                 }),
             ],
             destinationBucket: this.bucket,
             distribution: this.distribution,
             distributionPaths: ['/*'],
+            // Sem prune: o config.js (gerado pela ApiStack) não faz parte desta
+            // origem, então o prune apagaria-o em todo re-deploy deste stack.
+            prune: false,
         });
 
         new cdk.CfnOutput(this, 'SiteUrl', {
