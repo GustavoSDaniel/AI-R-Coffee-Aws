@@ -91,22 +91,9 @@ window.Api = (() => {
         }
       };
 
-      const backendPromise = (async () => {
-        const out = [];
-        const size = 50;
-        let page = 0;
-        while (page < 10) {
-          const data = await request(`/products/active?page=${page}&size=${size}&sort=name,asc`, { timeout: 6000 });
-          const content = (data && data.content) || [];
-          out.push(...content);
-          if (!data || data.last || content.length === 0) break;
-          page += 1;
-        }
-        return out;
-      })();
-
-      // products.json local, sempre carregado e mesclado.
-      const localPromise = (async () => {
+      // 1) Catálogo local (products.json) — servido pelo CloudFront, resolve
+      //    imediatamente e renderiza sem depender do backend (Lambda frio).
+      const localRes = await (async () => {
         try {
           const response = await fetch('products.json');
           if (!response.ok) return [];
@@ -117,18 +104,29 @@ window.Api = (() => {
           return [];
         }
       })();
+      pushUnique(localRes);
 
-      const [backendRes, localRes] = await Promise.allSettled([backendPromise, localPromise]);
-
-      if (backendRes.status === 'fulfilled') {
-        pushUnique(backendRes.value);
-      } else {
-        console.warn('[api] Backend offline. Usando apenas o catálogo local.', backendRes.reason);
-      }
-
-      if (localRes.status === 'fulfilled') {
-        pushUnique(localRes.value);
-      }
+      // 2) Backend roda em paralelo e só MESCLA o que vier a tempo. Como os itens
+      //    são empurrados para o mesmo array `items` (referência devolvida ao App),
+      //    o App.products é atualizado automaticamente sem bloquear a primeira
+      //    renderização.
+      (async () => {
+        try {
+          const out = [];
+          const size = 50;
+          let page = 0;
+          while (page < 10) {
+            const data = await request(`/products/active?page=${page}&size=${size}&sort=name,asc`, { timeout: 6000 });
+            const content = (data && data.content) || [];
+            out.push(...content);
+            if (!data || data.last || content.length === 0) break;
+            page += 1;
+          }
+          pushUnique(out);
+        } catch (err) {
+          console.warn('[api] Backend offline. Usando apenas o catálogo local.', err);
+        }
+      })();
 
       if (items.length === 0) {
         throw new ApiError('Não foi possível carregar o catálogo de nenhuma fonte.', 0);

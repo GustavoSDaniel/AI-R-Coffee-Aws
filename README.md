@@ -73,7 +73,7 @@ AI-R-Coffee-Aws/
 ├── docs/
 │   ├── "Desafio 1 - Commerce Serverless AWS.pdf"
 │   ├── MIGRATION_PLAN.md# Plano detalhado da migração (decisões + fases)
-│   └── diagram/         # Diagrama de arquitetura AWS (SVG/PNG + fonte .mmd)
+│   └── diagram/         # Diagrama de arquitetura AWS (SVG com ícones oficiais AWS)
 └── README.md            # Este arquivo
 ```
 
@@ -111,7 +111,52 @@ Os **outputs** do deploy incluem a URL do CloudFront (loja) e a URL do API Gatew
 
 ---
 
-## 5. Como rodar localmente (desenvolvimento)
+## 5. Checkout, pagamento e cadastro (modo teste)
+
+Tudo roda em **modo teste** do Stripe (chave `sk_test_...`): nenhum dinheiro real circula.
+
+### 5.1 Configurar o webhook do Stripe
+
+O webhook é o que move o pedido de `PENDING` para `PAID` (e dispara o e-mail de confirmação). Configure-o no painel:
+
+1. Acesse **Developers → Webhooks → Add endpoint** (https://dashboard.stripe.com/test/webhooks).
+2. **Endpoint URL**: `https://<api-gateway-id>.execute-api.us-east-1.amazonaws.com/webhook/stripe`
+   (a URL base sai do output `ApiUrl` da stack `AirCoffee-Api`; o path é `/webhook/stripe`, **sem** o prefixo `/api/v1`).
+3. **Eventos a assinar**:
+   - `checkout.session.completed`
+   - `payment_intent.succeeded`
+4. Copie o **Signing secret** (`whsec_...`) e grave-o no SSM:
+
+   ```bash
+   aws ssm put-parameter --name /ai-r-coffee/stripe/webhook-secret \
+     --value whsec_... --type SecureString
+   ```
+
+> A API valida a assinatura (`Stripe-Signature`) em toda notificação; eventos não assinados são rejeitados com `400`.
+
+### 5.2 Cartões de teste
+
+No Stripe Checkout, use o cartão que **sempre aprova**:
+
+| Cartão | Resultado |
+|---|---|
+| `4242 4242 4242 4242` | ✅ Pagamento aprovado |
+| `4000 0000 0000 0002` | ❌ Recusado (declined) |
+| `4000 0000 0000 9995` | ❌ Fundos insuficientes |
+| `4000 0000 0000 3220` | 🔐 Exige 3-D Secure (clique em "Complete") |
+
+Validade: qualquer data futura (ex.: `12/34`) · CVC: qualquer 3 dígitos · Nome/CEP: qualquer valor.
+
+### 5.3 Cadastro de usuários (sem e-mail de verificação)
+
+O User Pool do Cognito usa `autoVerify: { email: true }` — a conta é **confirmada automaticamente**, sem envio de código de verificação. Ou seja:
+
+- **Qualquer e-mail funciona** para cadastro (não precisa ser real nem confirmar nada).
+- ⚠️ A recuperação de senha é `EMAIL_ONLY` (`identity-stack.ts`), então um e-mail falso **não consegue recuperar** a senha esquecida — para contas de teste, use um e-mail real se quiser testar a recuperação.
+
+---
+
+## 6. Como rodar localmente (desenvolvimento)
 
 ### Frontend
 
@@ -136,7 +181,7 @@ Consulte o [README da API](ai-r-coffee-api/README.md) para a lista completa de v
 
 ---
 
-## 6. Tecnologias
+## 7. Tecnologias
 
 | Área | Stack |
 |---|---|

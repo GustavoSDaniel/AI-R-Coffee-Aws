@@ -20,7 +20,7 @@
     .video-container { max-width: 900px; margin: 40px auto; background: var(--surface); padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
     .video-container video { width: 100%; border-radius: var(--radius); background: var(--surface-warm); }
     .diagram-container { margin-top: 40px; text-align: center; }
-    .diagram-container img { max-width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+    .diagram-container img { max-width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
   </style>
 </head>
 <body>
@@ -49,10 +49,10 @@
         <button class="btn btn--sm" onclick="document.getElementById('meuVideo').playbackRate = 2">2x</button>
       </div>
       <div class="diagram-container">
-        <h2 style="font-family: var(--font-display); color: var(--heading); margin-bottom: 16px;">Arquitetura BFF </h2>
-        <p style="color: var(--ink-soft); margin-bottom: 16px;">Desenho de onde entraria um Backend for Frontend caso a loja ganhasse um app mobile.</p>
-        
-        <img src="assets/img/arquitetura-bff.jpg" alt="Diagrama de Arquitetura mostrando o BFF atuando entre o front-end e a API principal" />
+        <h2 style="font-family: var(--font-display); color: var(--heading); margin-bottom: 16px;">Arquitetura AWS (serverless + eventos)</h2>
+        <p style="color: var(--ink-soft); margin-bottom: 16px;">Fluxo da loja na AWS: catálogo no S3/CloudFront, API via Lambda + API Gateway, checkout orientado a eventos (SNS → SQS → Lambda) e pagamento com Stripe.</p>
+
+        <img src="assets/img/arquitetura-aws.svg" alt="Diagrama da arquitetura AWS serverless com CloudFront, S3, API Gateway, Lambda, DynamoDB, Cognito, SNS, SQS, SES e Stripe" />
       </div>
     </div>
   </main>

@@ -99,8 +99,11 @@ public class ConfirmOrderHandler implements RequestHandler<SQSEvent, String> {
                                 "PK", s(pk),
                                 "SK", s(sk)
                         ))
-                        .updateExpression("SET status = :paid, updatedAt = :now")
-                        .conditionExpression("status = :pending")
+                        // `status` é palavra reservada do DynamoDB: usa alias #status
+                        // com expressionAttributeNames.
+                        .updateExpression("SET #status = :paid, updatedAt = :now")
+                        .conditionExpression("#status = :pending")
+                        .expressionAttributeNames(Map.of("#status", "status"))
                         .expressionAttributeValues(Map.of(
                                 ":paid", s(STATUS_PAID),
                                 ":now", s(Instant.now().toString()),

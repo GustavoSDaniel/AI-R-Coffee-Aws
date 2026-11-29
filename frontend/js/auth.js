@@ -234,6 +234,9 @@ window.Auth = (() => {
       authUrl.searchParams.set('code_challenge_method', 'S256');
       authUrl.searchParams.set('code_challenge', challenge);
       authUrl.searchParams.set('state', state);
+      // Renderiza o managed login em português (o Cognito grava a preferência
+      // num cookie e mantém o idioma nas próximas visitas).
+      authUrl.searchParams.set('lang', 'pt-BR');
 
       window.location.assign(authUrl.toString());
     },

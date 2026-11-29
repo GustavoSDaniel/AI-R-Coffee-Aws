@@ -400,6 +400,8 @@
     const cat = App.categoryById[product.categoryId];
     const unit = Utils.unitLabel(product.unitMeasure);
     const lowStock = product.quantity != null && Number(product.quantity) <= 5;
+    // Estoque "folgado" (ex.: 999999 do seed de teste): não mostra o número bruto.
+    const highStock = product.quantity != null && Number(product.quantity) >= 1000;
 
     root.innerHTML = `
       <div class="detail">
@@ -424,7 +426,7 @@
 
           ${
             product.quantity != null
-              ? `<p class="stock-note ${lowStock ? 'stock-note--low' : ''}">${lowStock ? 'Últimas unidades! ' : ''}Disponibilidade: ${product.quantity} em estoque</p>`
+              ? `<p class="stock-note ${lowStock ? 'stock-note--low' : ''}">${lowStock ? 'Últimas unidades! ' : ''}${highStock ? 'Em estoque' : `Disponibilidade: ${product.quantity} em estoque`}</p>`
               : ''
           }
         </div>
@@ -624,15 +626,20 @@
 
     const authPromise = Auth.init().catch(() => false);
 
-    try {
-      App.categories = (await Api.getCategories()) || [];
-    } catch (err) {
-      App.categories = [];
-      console.warn('[app] não foi possível carregar as categorias.', err);
-    }
-    App.categoryById = Object.fromEntries(App.categories.map((c) => [c.id, c]));
+    // Categorias são carregadas em paralelo e NÃO travam a primeira pintura:
+    // a home (hero + catálogo local) renderiza na hora e a barra de categorias
+    // é preenchida assim que a API responder (Lambda pode estar fria no 1º hit).
+    const categoriesPromise = Api.getCategories()
+      .then((cats) => {
+        App.categories = cats || [];
+        App.categoryById = Object.fromEntries(App.categories.map((c) => [c.id, c]));
+        renderNav(App.categories);
+      })
+      .catch((err) => {
+        App.categories = [];
+        console.warn('[app] não foi possível carregar as categorias.', err);
+      });
 
-    renderNav(App.categories);
     renderCartCount();
     renderAuth();
 
@@ -643,6 +650,7 @@
       if (box && !box.hidden && !e.target.closest('.search-box')) box.hidden = true;
     });
 
+    // Renderiza a rota imediatamente (catálogo local, sem esperar categorias/API).
     await route();
 
     authPromise.then(() => {

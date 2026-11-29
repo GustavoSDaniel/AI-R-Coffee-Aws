@@ -48,8 +48,8 @@ public class CheckoutService {
         SessionCreateParams.Builder paramsBuilder = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setClientReferenceId(orderId.toString())
-                .setSuccessUrl(frontendUrl + "/checkout/sucesso?order_id=" + orderId + "&session_id={CHECKOUT_SESSION_ID}")
-                .setCancelUrl(frontendUrl + "/checkout/cancelado");
+                .setSuccessUrl(frontendUrl + "/checkout/sucesso.html?order_id=" + orderId + "&session_id={CHECKOUT_SESSION_ID}")
+                .setCancelUrl(frontendUrl + "/checkout/cancelado.html");
 
         for (CheckoutRequest.CartItem item : request.items()) {
 

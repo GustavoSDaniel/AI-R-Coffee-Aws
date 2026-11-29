@@ -60,5 +60,4 @@ build/
 
 .env
 
-/docs/MIGRATION_PLAN.md
-
+docs/MIGRATION_PLAN.md

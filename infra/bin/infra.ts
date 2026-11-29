@@ -26,7 +26,7 @@ const events = new EventsStack(app, 'AirCoffee-Events', {
     table: database.table,
     // Identidade SES verificada usada como remetente (sandbox: precisa ser um
     // endereço verificado). Ajustar via `--context sesFromEmail=...`.
-    sesFromEmail: app.node.tryGetContext('sesFromEmail') ?? 'no-reply@example.com',
+    sesFromEmail: app.node.tryGetContext('sesFromEmail') ?? 'gutizica@gmail.com',
 });
 
 new ApiStack(app, 'AirCoffee-Api', {

@@ -5,7 +5,6 @@ import com.gustavosdaniel.aircoffeeapi.service.StripeWebhookService.PaymentConfi
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
-import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +12,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -42,12 +40,11 @@ class StripeWebhookServiceTest {
     void publishesPaymentConfirmedForCompletedSession() throws Exception {
         when(secretsProvider.getStripeWebhookSecret()).thenReturn("whsec_test");
 
-        Session session = mock(Session.class);
-        when(session.getId()).thenReturn("cs_123");
-        when(session.getClientReferenceId()).thenReturn(UUID.randomUUID().toString());
+        String orderId = UUID.randomUUID().toString();
 
         EventDataObjectDeserializer deserializer = mock(EventDataObjectDeserializer.class);
-        when(deserializer.getObject()).thenReturn(Optional.of(session));
+        when(deserializer.getRawJson())
+                .thenReturn("{\"id\":\"cs_123\",\"client_reference_id\":\"" + orderId + "\"}");
 
         Event event = mock(Event.class);
         when(event.getId()).thenReturn("evt_123");
@@ -65,7 +62,7 @@ class StripeWebhookServiceTest {
         }
 
         verify(snsPublisher).publish(new PaymentConfirmedEvent(
-                "evt_123", "checkout.session.completed", session.getClientReferenceId(), "cs_123"));
+                "evt_123", "checkout.session.completed", orderId, "cs_123"));
     }
 
     @Test
@@ -102,12 +99,8 @@ class StripeWebhookServiceTest {
     void ignoresCompletedEventWithoutClientReferenceId() throws Exception {
         when(secretsProvider.getStripeWebhookSecret()).thenReturn("whsec_test");
 
-        Session session = mock(Session.class);
-        when(session.getId()).thenReturn("cs_123");
-        when(session.getClientReferenceId()).thenReturn(null);
-
         EventDataObjectDeserializer deserializer = mock(EventDataObjectDeserializer.class);
-        when(deserializer.getObject()).thenReturn(Optional.of(session));
+        when(deserializer.getRawJson()).thenReturn("{\"id\":\"cs_123\"}");
 
         Event event = mock(Event.class);
         when(event.getType()).thenReturn("checkout.session.completed");
