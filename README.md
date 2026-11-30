@@ -6,6 +6,15 @@
 
 ---
 
+## Links da entrega
+
+| Entrega | Link |
+|---|---|
+| 🔗 **Repositório GitHub** | <https://github.com/GustavoSDaniel/AI-R-Coffee-Aws> |
+| 🌐 **Loja publicada (CloudFront)** | <https://d2mk8vsha3k8r9.cloudfront.net> |
+
+---
+
 ## 1. Visão geral da arquitetura
 
 Toda a infraestrutura é provisionada como código via **AWS CDK** (TypeScript), em cinco stacks:
@@ -72,7 +81,6 @@ AI-R-Coffee-Aws/
 │   └── test/            # Testes de synth (Jest)
 ├── docs/
 │   ├── "Desafio 1 - Commerce Serverless AWS.pdf"
-│   ├── MIGRATION_PLAN.md# Plano detalhado da migração (decisões + fases)
 │   └── diagram/         # Diagrama de arquitetura AWS (SVG com ícones oficiais AWS)
 └── README.md            # Este arquivo
 ```
