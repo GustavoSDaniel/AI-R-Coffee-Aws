@@ -5,7 +5,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.sns.model.PublishRequest;
 
@@ -29,10 +28,10 @@ public class SnsPublisher {
 
     public SnsPublisher(
             @Value("${aws.orders-topic-arn}") String topicArn,
-            @Value("${aws.region}") String region
+            SnsClient sns
     ) {
         this.topicArn = topicArn;
-        this.sns = SnsClient.builder().region(Region.of(region)).build();
+        this.sns = sns;
     }
 
     public void publish(Object event) {

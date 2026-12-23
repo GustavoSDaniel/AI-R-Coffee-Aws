@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: ai-r-coffee-api
+  main:
+    # Reduz o cold start da Lambda: beans só são criados no primeiro uso,
+    # evitando que a inicialização bloqueie em rede/E/S (SSM, JWKS, springdoc).
+    lazy-initialization: true
   threads:
     virtual:
       enabled: true

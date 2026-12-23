@@ -15,14 +15,24 @@ import software.amazon.awssdk.services.ssm.model.GetParameterRequest;
  * {@code {{resolve:ssm-secure:...}}} em variáveis de ambiente de Lambda, então o
  * valor é lido em runtime via SDK — mantendo o custo grátis do Parameter Store
  * (docs/MIGRATION_PLAN.md §4.6).
+ *
+ * A leitura do SSM é feita sob demanda (e memoizada), não no construtor, para
+ * que a inicialização do contexto não bloqueie aguardando rede/credenciais
+ * (cold start da Lambda).
  */
 @Component
 public class SecretsProvider {
 
     private static final Logger log = LoggerFactory.getLogger(SecretsProvider.class);
 
-    private final String stripeSecretKey;
-    private final String stripeWebhookSecret;
+    private final SsmClient ssmClient;
+    private final String secretKeyEnv;
+    private final String webhookSecretEnv;
+    private final String secretKeyParam;
+    private final String webhookSecretParam;
+
+    private volatile String stripeSecretKey;
+    private volatile String stripeWebhookSecret;
 
     public SecretsProvider(
             SsmClient ssmClient,
@@ -31,19 +41,40 @@ public class SecretsProvider {
             @Value("${stripe.secret-key-param}") String secretKeyParam,
             @Value("${stripe.webhook-secret-param}") String webhookSecretParam
     ) {
-        this.stripeSecretKey = resolve(ssmClient, secretKeyEnv, secretKeyParam, "STRIPE_SECRET_KEY");
-        this.stripeWebhookSecret = resolve(ssmClient, webhookSecretEnv, webhookSecretParam, "STRIPE_WEBHOOK_SECRET");
+        this.ssmClient = ssmClient;
+        this.secretKeyEnv = secretKeyEnv;
+        this.webhookSecretEnv = webhookSecretEnv;
+        this.secretKeyParam = secretKeyParam;
+        this.webhookSecretParam = webhookSecretParam;
     }
 
     public String getStripeSecretKey() {
-        return stripeSecretKey;
+        String value = stripeSecretKey;
+        if (value == null) {
+            synchronized (this) {
+                if (stripeSecretKey == null) {
+                    stripeSecretKey = resolve(secretKeyEnv, secretKeyParam, "STRIPE_SECRET_KEY");
+                }
+                value = stripeSecretKey;
+            }
+        }
+        return value;
     }
 
     public String getStripeWebhookSecret() {
-        return stripeWebhookSecret;
+        String value = stripeWebhookSecret;
+        if (value == null) {
+            synchronized (this) {
+                if (stripeWebhookSecret == null) {
+                    stripeWebhookSecret = resolve(webhookSecretEnv, webhookSecretParam, "STRIPE_WEBHOOK_SECRET");
+                }
+                value = stripeWebhookSecret;
+            }
+        }
+        return value;
     }
 
-    private static String resolve(SsmClient ssmClient, String envValue, String paramName, String label) {
+    private String resolve(String envValue, String paramName, String label) {
         if (envValue != null && !envValue.isBlank()) {
             return envValue;
         }

@@ -1,5 +1,6 @@
 package com.gustavosdaniel.aircoffeeapi.service;
 
+import com.gustavosdaniel.aircoffeeapi.config.StripeConfig;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.request.CheckoutRequest;
 import com.gustavosdaniel.aircoffeeapi.domain.enums.OrderStatus;
 import com.gustavosdaniel.aircoffeeapi.domain.po.Order;
@@ -30,10 +31,12 @@ public class CheckoutService {
 
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final StripeConfig stripeConfig;
 
-    public CheckoutService(ProductRepository productRepository, OrderRepository orderRepository) {
+    public CheckoutService(ProductRepository productRepository, OrderRepository orderRepository, StripeConfig stripeConfig) {
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
+        this.stripeConfig = stripeConfig;
     }
 
     public String createCheckoutSession(CheckoutRequest request) throws StripeException {
@@ -66,6 +69,10 @@ public class CheckoutService {
             SessionCreateParams.LineItem lineItem = createStripeLineItem(product, item.quantity());
             paramsBuilder.addLineItem(lineItem);
         }
+
+        // Garante a chave do Stripe apenas aqui (primeiro uso real), sem tocar
+        // em rede/E/S durante a inicialização do contexto.
+        stripeConfig.ensureApiKeyConfigured();
 
         Session session = Session.create(paramsBuilder.build());
 

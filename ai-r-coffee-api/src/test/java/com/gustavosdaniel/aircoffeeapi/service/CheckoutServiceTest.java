@@ -1,5 +1,6 @@
 package com.gustavosdaniel.aircoffeeapi.service;
 
+import com.gustavosdaniel.aircoffeeapi.config.StripeConfig;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.request.CheckoutRequest;
 import com.gustavosdaniel.aircoffeeapi.domain.enums.OrderStatus;
 import com.gustavosdaniel.aircoffeeapi.domain.po.Order;
@@ -44,6 +45,9 @@ class CheckoutServiceTest {
     @Mock
     private OrderRepository orderRepository;
 
+    @Mock
+    private StripeConfig stripeConfig;
+
     private CheckoutService checkoutService;
 
     private final UUID productId = UUID.randomUUID();
@@ -51,7 +55,7 @@ class CheckoutServiceTest {
 
     @BeforeEach
     void setUp() {
-        checkoutService = new CheckoutService(productRepository, orderRepository);
+        checkoutService = new CheckoutService(productRepository, orderRepository, stripeConfig);
         ReflectionTestUtils.setField(checkoutService, "frontendUrl", "http://localhost:3000");
     }
 
