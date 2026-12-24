@@ -1,5 +1,6 @@
 package com.gustavosdaniel.aircoffeeapi.service;
 
+import com.gustavosdaniel.aircoffeeapi.config.StripeConfig;
 import com.gustavosdaniel.aircoffeeapi.domain.dto.request.CheckoutRequest;
 import com.gustavosdaniel.aircoffeeapi.domain.enums.OrderStatus;
 import com.gustavosdaniel.aircoffeeapi.domain.po.Order;
@@ -8,6 +9,7 @@ import com.gustavosdaniel.aircoffeeapi.exception.BusinessRuleException;
 import com.gustavosdaniel.aircoffeeapi.repository.OrderRepository;
 import com.gustavosdaniel.aircoffeeapi.repository.ProductRepository;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
 import com.stripe.param.checkout.SessionCreateParams;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,8 +32,11 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,6 +49,9 @@ class CheckoutServiceTest {
     @Mock
     private OrderRepository orderRepository;
 
+    @Mock
+    private StripeConfig stripeConfig;
+
     private CheckoutService checkoutService;
 
     private final UUID productId = UUID.randomUUID();
@@ -51,7 +59,7 @@ class CheckoutServiceTest {
 
     @BeforeEach
     void setUp() {
-        checkoutService = new CheckoutService(productRepository, orderRepository);
+        checkoutService = new CheckoutService(productRepository, orderRepository, stripeConfig);
         ReflectionTestUtils.setField(checkoutService, "frontendUrl", "http://localhost:3000");
     }
 
@@ -91,16 +99,18 @@ class CheckoutServiceTest {
     void createsSessionAndPersistsPendingOrder() throws Exception {
         authenticateAs("sub-1");
         when(productRepository.findById(productId)).thenReturn(Optional.of(activeProduct()));
+        when(orderRepository.reserveIdempotencyKey(anyString(), any(UUID.class), anyString(), anyString()))
+                .thenReturn(Optional.empty());
 
         Session session = mock(Session.class);
         when(session.getId()).thenReturn("cs_123");
         when(session.getUrl()).thenReturn("https://checkout.stripe.com/pay/cs_123");
 
         try (MockedStatic<Session> sessionMock = mockStatic(Session.class)) {
-            sessionMock.when(() -> Session.create(any(SessionCreateParams.class)))
+            sessionMock.when(() -> Session.create(any(SessionCreateParams.class), any(RequestOptions.class)))
                     .thenReturn(session);
 
-            String url = checkoutService.createCheckoutSession(request(2));
+            String url = checkoutService.createCheckoutSession(request(2), null);
 
             assertThat(url).isEqualTo("https://checkout.stripe.com/pay/cs_123");
         }
@@ -118,12 +128,35 @@ class CheckoutServiceTest {
     }
 
     @Test
+    void returnsExistingSessionWhenIdempotencyKeyAlreadyReserved() throws Exception {
+        authenticateAs("sub-1");
+        when(productRepository.findById(productId)).thenReturn(Optional.of(activeProduct()));
+        when(orderRepository.reserveIdempotencyKey(eq("idem-1"), any(UUID.class), anyString(), anyString()))
+                .thenReturn(Optional.of("https://checkout.stripe.com/pay/original"));
+
+        Session session = mock(Session.class);
+        when(session.getId()).thenReturn("cs_123");
+        when(session.getUrl()).thenReturn("https://checkout.stripe.com/pay/cs_123");
+
+        try (MockedStatic<Session> sessionMock = mockStatic(Session.class)) {
+            sessionMock.when(() -> Session.create(any(SessionCreateParams.class), any(RequestOptions.class)))
+                    .thenReturn(session);
+
+            String url = checkoutService.createCheckoutSession(request(2), "idem-1");
+
+            assertThat(url).isEqualTo("https://checkout.stripe.com/pay/original");
+        }
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
     void throwsWhenProductNotFound() throws Exception {
         authenticateAs("sub-1");
         when(productRepository.findById(productId)).thenReturn(Optional.empty());
 
         try (MockedStatic<Session> sessionMock = mockStatic(Session.class)) {
-            assertThatThrownBy(() -> checkoutService.createCheckoutSession(request(1)))
+            assertThatThrownBy(() -> checkoutService.createCheckoutSession(request(1), null))
                     .isInstanceOf(BusinessRuleException.class)
                     .hasMessageContaining("Produto não encontrado");
         }
@@ -138,7 +171,7 @@ class CheckoutServiceTest {
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
         try (MockedStatic<Session> sessionMock = mockStatic(Session.class)) {
-            assertThatThrownBy(() -> checkoutService.createCheckoutSession(request(1)))
+            assertThatThrownBy(() -> checkoutService.createCheckoutSession(request(1), null))
                     .isInstanceOf(BusinessRuleException.class)
                     .hasMessageContaining("Produto indisponível");
         }
@@ -153,7 +186,7 @@ class CheckoutServiceTest {
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
         try (MockedStatic<Session> sessionMock = mockStatic(Session.class)) {
-            assertThatThrownBy(() -> checkoutService.createCheckoutSession(request(2)))
+            assertThatThrownBy(() -> checkoutService.createCheckoutSession(request(2), null))
                     .isInstanceOf(BusinessRuleException.class)
                     .hasMessageContaining("Estoque insuficiente");
         }

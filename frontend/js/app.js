@@ -581,8 +581,15 @@
         return;
       }
 
+      // Chave de idempotência única por tentativa de pagamento: o api.js a
+      // reenvia nos retries (cold start) e o backend a usa para não cobrar duas vezes.
+      const idempotencyKey = Utils.uuid();
+      const onRetry = () => {
+        button.textContent = 'Acordando o servidor, só um instante…';
+      };
+
       const items = Cart.get().map((i) => ({ productId: i.productId, quantity: i.quantity }));
-      const data = await Api.createCheckoutSession(items, token);
+      const data = await Api.createCheckoutSession(items, token, idempotencyKey, onRetry);
 
       if (data && data.url) {
         window.location.href = data.url;

@@ -1,11 +1,11 @@
 package com.gustavosdaniel.aircoffeeapi.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gustavosdaniel.aircoffeeapi.exception.SnsPublishException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.sns.model.PublishRequest;
 
@@ -14,6 +14,8 @@ import software.amazon.awssdk.services.sns.model.PublishRequest;
  *
  * O tópico vem de {@code ORDERS_TOPIC_ARN} (injetado pelo CDK); sem ele a
  * publicação é um no-op logado — útil para rodar a API localmente sem AWS.
+ * Em caso de falha (após os retries do SDK), lança {@link SnsPublishException}
+ * para que o webhook responda 5xx e o Stripe reenvie o evento.
  */
 @Service
 public class SnsPublisher {
@@ -29,15 +31,15 @@ public class SnsPublisher {
 
     public SnsPublisher(
             @Value("${aws.orders-topic-arn}") String topicArn,
-            @Value("${aws.region}") String region
+            SnsClient sns
     ) {
         this.topicArn = topicArn;
-        this.sns = SnsClient.builder().region(Region.of(region)).build();
+        this.sns = sns;
     }
 
     public void publish(Object event) {
         if (topicArn == null || topicArn.isBlank()) {
-            log.warn("ORDERS_TOPIC_ARN não definido; evento não publicado: {}", event);
+            log.warn("ORDERS_TOPIC_ARN não definido; evento não publicado");
             return;
         }
 
@@ -47,9 +49,13 @@ public class SnsPublisher {
                     .topicArn(topicArn)
                     .message(message)
                     .build());
-            log.info("Evento publicado no tópico {}: {}", topicArn, message);
+            log.info("Evento publicado no tópico {}", topicArn);
         } catch (Exception e) {
-            log.error("Falha ao publicar evento no SNS: {}", e.getMessage(), e);
+            // Não loga o payload do evento (pode conter dados do pedido): apenas o
+            // ARN do tópico e a mensagem de erro. A exceção propaga para o
+            // controller responder 5xx e o Stripe reenviar o webhook.
+            log.error("Falha ao publicar evento no tópico {}: {}", topicArn, e.getMessage());
+            throw new SnsPublishException("Falha ao publicar evento no SNS", e);
         }
     }
 }

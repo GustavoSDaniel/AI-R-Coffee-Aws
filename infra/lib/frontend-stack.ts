@@ -38,8 +38,10 @@ export class FrontendStack extends cdk.Stack {
                 }),
             ],
             destinationBucket: this.bucket,
-            distribution: this.distribution,
-            distributionPaths: ['/*'],
+            // Sem invalidação do CloudFront: o SCP da organização nega
+            // cloudfront:CreateInvalidation (p-cwpx03lm), o que deixava esta stack
+            // presa em UPDATE_ROLLBACK_FAILED. O deploy sobe os arquivos ao S3; o
+            // CloudFront segue servindo a versão em cache até o TTL expirar.
             // Sem prune: o config.js (gerado pela ApiStack) não faz parte desta
             // origem, então o prune apagaria-o em todo re-deploy deste stack.
             prune: false,

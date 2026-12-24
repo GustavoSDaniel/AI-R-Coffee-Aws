@@ -2,6 +2,7 @@ package com.gustavosdaniel.orderconsumers;
 
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
+import com.amazonaws.services.lambda.runtime.events.SQSBatchResponse;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -62,20 +62,23 @@ class SendEmailHandlerTest {
     }
 
     @Test
-    void orderWithoutEmail_throws() {
+    void orderWithoutEmail_reportsFailureWithoutThrowing() {
         when(context.getLogger()).thenReturn(logger);
         when(ddb.query(any(QueryRequest.class)))
                 .thenReturn(QueryResponse.builder().items(List.of()).build());
 
         SendEmailHandler handler = new SendEmailHandler(ddb, ses, tableName, fromEmail);
 
-        assertThatThrownBy(() -> handler.handleRequest(event(), context))
-                .hasRootCauseInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Pedido sem e-mail");
+        SQSBatchResponse response = handler.handleRequest(event(), context);
+
+        assertThat(response.getBatchItemFailures())
+                .extracting(SQSBatchResponse.BatchItemFailure::getItemIdentifier)
+                .containsExactly("msg-1");
     }
 
     private SQSEvent event() {
         SQSEvent.SQSMessage message = new SQSEvent.SQSMessage();
+        message.setMessageId("msg-1");
         message.setBody("{\"eventId\":\"evt_1\",\"type\":\"checkout.session.completed\","
                 + "\"orderId\":\"o1\",\"sessionId\":\"cs_test_1\"}");
 

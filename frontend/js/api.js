@@ -4,19 +4,50 @@ window.Api = (() => {
   const BASE = window.CONFIG.API_BASE_URL;
 
   class ApiError extends Error {
-    constructor(message, status) {
+    constructor(message, status, retryable = false) {
       super(message);
       this.name = 'ApiError';
       this.status = status;
+      // true quando vale a pena tentar de novo (cold start da Lambda costuma
+      // devolver 502/503/504 ou derrubar a conexão na primeira chamada).
+      this.retryable = retryable;
     }
   }
 
+  const RETRYABLE_STATUS = new Set([502, 503, 504]);
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // Backoff crescente e curto: 500ms na 1ª tentativa, 1s na 2ª.
+  function backoff(attempt) {
+    return 500 * (attempt + 1);
+  }
+
   async function request(path, options = {}) {
-    const { method = 'GET', body, token, timeout = 15000 } = options;
+    const { method = 'GET', body, token, timeout = 15000, maxRetries = 0, onRetry, idempotencyKey } = options;
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers['Authorization'] = 'Bearer ' + token;
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
 
+    let lastError;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      if (attempt > 0 && onRetry) onRetry(attempt);
+      try {
+        return await fetchOnce(path, { method, headers, body, timeout });
+      } catch (err) {
+        lastError = err;
+        const shouldRetry = err instanceof ApiError && err.retryable === true && attempt < maxRetries;
+        if (!shouldRetry) throw err;
+        await sleep(backoff(attempt));
+      }
+    }
+    throw lastError;
+  }
+
+  async function fetchOnce(path, { method, headers, body, timeout }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
 
@@ -30,9 +61,9 @@ window.Api = (() => {
       });
     } catch (err) {
       if (err && err.name === 'AbortError') {
-        throw new ApiError('O servidor demorou demais para responder. Tente novamente.', 0);
+        throw new ApiError('O servidor demorou demais para responder. Tente novamente.', 0, false);
       }
-      throw new ApiError('Não foi possível conectar ao servidor. Verifique se o backend está no ar.', 0);
+      throw new ApiError('Não foi possível conectar ao servidor. Verifique se o backend está no ar.', 0, true);
     } finally {
       clearTimeout(timer);
     }
@@ -50,7 +81,7 @@ window.Api = (() => {
     }
 
     if (!response.ok) {
-      throw new ApiError(extractMessage(data, response.status), response.status);
+      throw new ApiError(extractMessage(data, response.status), response.status, RETRYABLE_STATUS.has(response.status));
     }
 
     return data;
@@ -152,8 +183,15 @@ window.Api = (() => {
       return request('/users/me', { token });
     },
 
-    createCheckoutSession(items, token) {
-      return request('/checkout/session', { method: 'POST', body: { items }, token });
+    createCheckoutSession(items, token, idempotencyKey, onRetry) {
+      return request('/checkout/session', {
+        method: 'POST',
+        body: { items },
+        token,
+        idempotencyKey,
+        maxRetries: 2,
+        onRetry
+      });
     },
 
     // Consulta o status real do pedido (usado pela página de sucesso).

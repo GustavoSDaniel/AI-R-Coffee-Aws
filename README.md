@@ -6,15 +6,6 @@
 
 ---
 
-## Links da entrega
-
-| Entrega | Link |
-|---|---|
-| 🔗 **Repositório GitHub** | <https://github.com/GustavoSDaniel/AI-R-Coffee-Aws> |
-| 🌐 **Loja publicada (CloudFront)** | <https://d2mk8vsha3k8r9.cloudfront.net> |
-
----
-
 ## 1. Visão geral da arquitetura
 
 Toda a infraestrutura é provisionada como código via **AWS CDK** (TypeScript), em cinco stacks:
@@ -81,6 +72,7 @@ AI-R-Coffee-Aws/
 │   └── test/            # Testes de synth (Jest)
 ├── docs/
 │   ├── "Desafio 1 - Commerce Serverless AWS.pdf"
+│   ├── MIGRATION_PLAN.md# Rascunho local do plano (gitignored, não versionado)
 │   └── diagram/         # Diagrama de arquitetura AWS (SVG com ícones oficiais AWS)
 └── README.md            # Este arquivo
 ```
@@ -112,7 +104,7 @@ aws ssm put-parameter --name /ai-r-coffee/stripe/webhook-secret --value whsec_..
 cd ../infra
 npm install
 npx cdk bootstrap      # se ainda não bootstrapped
-npx cdk deploy --all --context sesFromEmail=no-reply@example.com
+npx cdk deploy --all -c alertEmail=voce@exemplo.com -c sesFromEmail=no-reply@exemplo.com
 ```
 
 Os **outputs** do deploy incluem a URL do CloudFront (loja) e a URL do API Gateway (backend), usadas para configurar o webhook do Stripe.
@@ -201,6 +193,75 @@ Consulte o [README da API](ai-r-coffee-api/README.md) para a lista completa de v
 | **Eventos** | Amazon SNS → Amazon SQS (com DLQs) → Lambda |
 | **E-mail** | Amazon SES |
 | **IaC** | AWS CDK (TypeScript) |
+
+---
+
+## 8. Como destruir (limpeza completa)
+
+> `cdk destroy` mexe na conta AWS real — confirme antes. Antes de re-deployar, remova também LogGroups legados auto-criados por Lambdas (`/aws/lambda/...`) se existirem, para evitar o erro "already exists".
+
+```bash
+cd infra
+npx cdk destroy --all -c alertEmail=voce@exemplo.com
+```
+
+O `destroy` remove a maioria dos recursos. **O que sobra (o CDK não remove)** e como limpar:
+
+| Recurso | Por que sobra | Como limpar |
+|---|---|---|
+| Tabela DynamoDB `ai-r-coffee` | `removalPolicy: RETAIN` (dados de negócio) | `aws dynamodb delete-table --table-name ai-r-coffee` |
+| Parâmetros SSM do Stripe | criados fora do CDK (`put-parameter`) | `aws ssm delete-parameter --name /ai-r-coffee/stripe/secret-key` e `.../webhook-secret` |
+| Stack/bucket do bootstrap (`CDKToolkit`) | o bootstrap é separado do app | esvaziar o bucket e `aws cloudformation delete-stack --stack-name CDKToolkit` |
+
+Os **usuários do Cognito são removidos** junto com o User Pool (`removalPolicy: DESTROY`) — não sobram. O bucket do frontend e os LogGroups também são `DESTROY`.
+
+---
+
+## 9. Limitações conhecidas
+
+- **SES em sandbox**: e-mails só chegam a destinatários verificados até liberar produção. Falha de e-mail vai para a DLQ, sem afetar o pedido.
+- **Cold start da API**: Spring Boot em Lambda tem *init* frio. Medição real pendente — ver seção 11.
+- **Sem reembolso automático**: estoque insuficiente *após* o pagamento (caso extremo) exige reembolso manual no Stripe.
+- **Região única** (`us-east-1`): sem multi-região / disaster recovery.
+- **Sem AWS WAF**: a proteção de borda é o throttling do API Gateway (seção 10).
+- **Reconciliação de `PENDING`**: pedidos `PENDING` expiram via TTL (24h) e o webhook trata `checkout.session.expired`; não há job periódico de conciliação com o Stripe.
+
+---
+
+## 10. Operação e custos
+
+- **Retenção de logs**: 14 dias em todas as Lambdas + access log do API Gateway (LogGroups explícitos, `DESTROY`).
+- **Throttling HTTP API**: `$default` = 20 req/s (burst 40); `POST /api/v1/checkout/session` e `GET /api/v1/orders/{orderId}` mais restritivos (5 req/s, burst 10). O webhook do Stripe herda o padrão (não é limitado de forma agressiva). Sem reserved concurrency.
+- **TTL DynamoDB**: atributo `ttl` habilitado; apenas pedidos `PENDING` recebem `ttl = createdAt + 24h` (casado com a sessão Stripe); o `confirm-order` remove o atributo ao marcar `PAID`. Catálogo/estoque nunca expiram.
+- **Budget AWS**: US$ 10/mês com alertas em 50%, 80%, 100% (real) e 100% (previsto).
+- **Alarmes**: 1 por DLQ (`ApproximateNumberOfMessagesVisible ≥ 1`) → tópico SNS `ai-r-coffee-alerts` com assinatura de e-mail. Total: 2 alarmes (dentro do free tier de 10).
+- **E-mail de alerta**: obrigatório — passe via `-c alertEmail=voce@exemplo.com` (context) ou variável `ALERT_EMAIL`. Nunca commitar o e-mail no repositório.
+
+Custo "parado" esperado: **~US$ 0/mês** (DynamoDB on-demand, sem VPC/NAT, Lambda/SNS/SQS no free tier, 2 alarmes no free tier).
+
+---
+
+## 11. Cold start: antes/depois e como medir
+
+Otimizações aplicadas na API (Spring Boot em Lambda):
+
+- `spring.main.lazy-initialization=true` — o contexto Spring não é montado por completo no *init*.
+- Inicialização **sem rede** (sem discovery/telemetria no arranque).
+- **Clientes AWS como singletons** (DynamoDB Enhanced Client, SNS, Stripe) — reutilizados entre invocações.
+
+**Como medir** (CloudWatch Logs Insights no log group `/aws/lambda/ai-r-coffee-api`):
+
+```text
+fields @timestamp, @message
+| filter @message like /REPORT/
+| parse @message /Init Duration: (?<initMs>[\d.]+) ms/
+| filter ispresent(initMs)
+| stats count(*) as coldStarts, min(initMs) as minInit, avg(initMs) as avgInit, max(initMs) as maxInit
+```
+
+`Init Duration` só aparece em invocações **frias** (primeira chamada após idle/redeploy) — é o cold start. `Duration`/`Billed Duration` são o total/billing da execução.
+
+**Baseline (antes)**: medir `Init Duration` numa versão sem as otimizações e registrar aqui. **Depois**: repetir na versão atual. Números reais pendentes de captura (ex.: `init ~X ms → ~Y ms`).
 
 ---
 

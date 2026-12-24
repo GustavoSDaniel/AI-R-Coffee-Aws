@@ -1,6 +1,7 @@
 package com.gustavosdaniel.aircoffeeapi.controller;
 
 import com.gustavosdaniel.aircoffeeapi.controller.openApi.StripeWebhookOpenApi;
+import com.gustavosdaniel.aircoffeeapi.exception.SnsPublishException;
 import com.gustavosdaniel.aircoffeeapi.service.StripeWebhookService;
 import com.stripe.exception.SignatureVerificationException;
 import org.slf4j.Logger;
@@ -36,12 +37,20 @@ public class StripeWebhookController implements StripeWebhookOpenApi {
             @RequestBody String payload,
             @RequestHeader("Stripe-Signature") String sigHeader
     ) {
+        // O AWS Lambda Web Adapter já decodifica `isBase64Encoded` antes de
+        // entregar a requisição ao Spring: `payload` é o JSON bruto original do
+        // Stripe, exatamente como foi assinado — o que Webhook.constructEvent exige.
         try {
             webhookService.handle(payload, sigHeader);
             return ResponseEntity.ok().build();
         } catch (SignatureVerificationException e) {
             log.warn("Assinatura do webhook inválida: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        } catch (SnsPublishException e) {
+            // Falha ao publicar no SNS (após os retries do SDK): 5xx para o Stripe
+            // reenviar. A mensagem da exceção não carrega o payload do evento.
+            log.error("Falha ao processar evento do Stripe: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 }

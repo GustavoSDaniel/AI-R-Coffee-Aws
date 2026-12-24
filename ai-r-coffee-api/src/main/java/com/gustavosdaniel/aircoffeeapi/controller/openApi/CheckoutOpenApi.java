@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.Map;
 
@@ -64,6 +65,7 @@ public interface CheckoutOpenApi {
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor ou falha na comunicação com a Stripe", content = @Content)
     })
     ResponseEntity<Map<String, String>> createSession(
-            @Valid @RequestBody CheckoutRequest request
+            @Valid @RequestBody CheckoutRequest request,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) throws StripeException;
 }

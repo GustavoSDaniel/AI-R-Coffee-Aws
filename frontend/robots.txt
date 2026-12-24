@@ -1,0 +1,18 @@
+# Permitimos buscadores e rastreadores de resposta de IA (indexação/visibilidade) e bloqueamos apenas os rastreadores de treinamento, mantendo /checkout/ fechado para todos por conter dados de pedido.
+
+# Buscadores e rastreadores de resposta de IA (permitidos, exceto checkout)
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Disallow: /checkout/
+
+# Rastreadores de treinamento (bloqueados)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+Disallow: /
+
+Sitemap: https://d2mk8vsha3k8r9.cloudfront.net/sitemap.xml

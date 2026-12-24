@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
+import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.ssm.SsmClient;
@@ -31,6 +32,7 @@ public class DynamoDbConfig {
     public DynamoDbClient dynamoDbClient() {
         return DynamoDbClient.builder()
                 .region(Region.of(region))
+                .httpClientBuilder(UrlConnectionHttpClient.builder())
                 .build();
     }
 
@@ -38,6 +40,7 @@ public class DynamoDbConfig {
     public SsmClient ssmClient() {
         return SsmClient.builder()
                 .region(Region.of(region))
+                .httpClientBuilder(UrlConnectionHttpClient.builder())
                 .build();
     }
 
