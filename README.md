@@ -104,7 +104,7 @@ aws ssm put-parameter --name /ai-r-coffee/stripe/webhook-secret --value whsec_..
 cd ../infra
 npm install
 npx cdk bootstrap      # se ainda não bootstrapped
-npx cdk deploy --all --context sesFromEmail=no-reply@example.com
+npx cdk deploy --all -c alertEmail=voce@exemplo.com -c sesFromEmail=no-reply@exemplo.com
 ```
 
 Os **outputs** do deploy incluem a URL do CloudFront (loja) e a URL do API Gateway (backend), usadas para configurar o webhook do Stripe.

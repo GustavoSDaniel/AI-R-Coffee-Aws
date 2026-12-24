@@ -149,12 +149,12 @@ export class ApiStack extends cdk.Stack {
         // Rotas explícitas para os endpoints sensíveis, para permitir throttle
         // por rota (RouteSettings). Elas vencem o catch-all /{proxy+} e entregam
         // o MESMO caminho completo ao Spring (a integração é a mesma).
-        httpApi.addRoutes({
+        const checkoutRoutes = httpApi.addRoutes({
             path: '/api/v1/checkout/session',
             methods: [apigwv2.HttpMethod.POST],
             integration,
         });
-        httpApi.addRoutes({
+        const orderRoutes = httpApi.addRoutes({
             path: '/api/v1/orders/{orderId}',
             methods: [apigwv2.HttpMethod.GET],
             integration,
@@ -193,6 +193,13 @@ export class ApiStack extends cdk.Stack {
                 ThrottlingRateLimit: 5,
             },
         };
+        // Dependência explícita: o Stage (com RouteSettings) precisa esperar as
+        // rotas serem criadas. Sem isso, o CloudFormation tenta aplicar as
+        // settings antes de a rota existir (rotas novas neste update) e falha
+        // com "Unable to find Route by key ...".
+        for (const route of [...checkoutRoutes, ...orderRoutes]) {
+            cfnStage.addDependency(route.node.defaultChild as cdk.CfnResource);
+        }
 
         this.seedData(props.table);
         this.generateRuntimeConfig(props, httpApi.apiEndpoint);
