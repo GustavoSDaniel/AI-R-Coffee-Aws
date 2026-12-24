@@ -44,6 +44,13 @@ export class DatabaseStack extends cdk.Stack {
                 pointInTimeRecoveryEnabled: true,
             },
 
+            // TTL da tabela: habilita a expiração automática SEM substituir a
+            // tabela (atributo adicionado via TimeToLiveSpecification). Só é
+            // preenchido em pedidos PENDING (24h, casado com a sessão Stripe);
+            // o confirm-order remove o atributo ao marcar PAID. Catálogo/estoque
+            // nunca carregam o atributo.
+            timeToLiveAttribute: 'ttl',
+
             globalSecondaryIndexes: [
                 {
                     indexName: 'GSI1',

@@ -115,6 +115,59 @@ describe('Api.request', () => {
       message: 'Sessão expirada. Entre novamente para continuar.'
     });
   });
+
+  test('envia Idempotency-Key quando informada', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ url: 'https://checkout.stripe.com/cs' }));
+
+    await Api.createCheckoutSession([{ productId: 'p1', quantity: 1 }], 'jwt-token', 'idem-123');
+
+    const options = fetchMock.mock.calls[0][1];
+    expect(options.headers['Idempotency-Key']).toBe('idem-123');
+  });
+
+  test('não tenta de novo em 404/500', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ detail: 'não encontrado' }, 404));
+
+    await expect(
+      Api.createCheckoutSession([{ productId: 'p1', quantity: 1 }], 'jwt-token', 'idem-1')
+    ).rejects.toMatchObject({ name: 'ApiError', status: 404 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test('tenta de novo com backoff em 502/503/504', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ detail: 'bad gateway' }, 502))
+      .mockResolvedValueOnce(jsonResponse({ url: 'https://checkout.stripe.com/cs_ok' }));
+
+    const onRetry = jest.fn();
+    const promise = Api.createCheckoutSession(
+      [{ productId: 'p1', quantity: 1 }], 'jwt-token', 'idem-1', onRetry
+    );
+
+    await jest.advanceTimersByTimeAsync(2000);
+
+    const data = await promise;
+    expect(data).toEqual({ url: 'https://checkout.stripe.com/cs_ok' });
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test('tenta de novo em falha de rede', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(jsonResponse({ url: 'https://checkout.stripe.com/cs_ok' }));
+
+    const promise = Api.createCheckoutSession(
+      [{ productId: 'p1', quantity: 1 }], 'jwt-token', 'idem-1'
+    );
+
+    await jest.advanceTimersByTimeAsync(2000);
+
+    const data = await promise;
+    expect(data).toEqual({ url: 'https://checkout.stripe.com/cs_ok' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('Api.getAllActiveProducts', () => {
@@ -122,39 +175,48 @@ describe('Api.getAllActiveProducts', () => {
     delete global.fetch;
   });
 
-  test('mescla backend + products.json sem duplicar', async () => {
+  // O backend é mesclado em segundo plano (fire-and-forget) na MESMA referência
+  // de array devolvida; drena microtasks para observar o merge de forma determinística.
+  async function flush() {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  }
+
+  test('retorna o catálogo local e mescla o backend sem duplicar', async () => {
     const backendItems = [
       { id: 'a', name: 'Café' },
       { id: 'b', name: 'Moedor' }
     ];
 
     global.fetch = jest.fn()
-      // 1ª chamada: backend paginado
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: jest.fn().mockResolvedValue(JSON.stringify({ content: backendItems, last: true }))
-      })
-      // 2ª chamada: products.json local (com um duplicado + um novo)
+      // 1ª chamada: products.json local (usa .json())
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: jest.fn().mockResolvedValue({ content: [{ id: 'a', name: 'Café' }, { id: 'c', name: 'Caneca' }] })
+      })
+      // 2ª chamada: backend paginado (usa .text())
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: jest.fn().mockResolvedValue(JSON.stringify({ content: backendItems, last: true }))
       });
 
     const items = await Api.getAllActiveProducts();
+    await flush();
 
-    expect(items.map((i) => i.id)).toEqual(['a', 'b', 'c']);
+    expect(items.map((i) => i.id).sort()).toEqual(['a', 'b', 'c']);
   });
 
   test('usa só o catálogo local quando o backend falha', async () => {
     global.fetch = jest.fn()
-      .mockRejectedValueOnce(new TypeError('offline'))
+      // 1ª chamada: products.json local
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
         json: jest.fn().mockResolvedValue({ content: [{ id: 'c', name: 'Caneca' }] })
-      });
+      })
+      // 2ª chamada: backend (falha de rede)
+      .mockRejectedValueOnce(new TypeError('offline'));
 
     const items = await Api.getAllActiveProducts();
 
@@ -163,12 +225,18 @@ describe('Api.getAllActiveProducts', () => {
 
   test('lança ApiError quando nenhuma fonte retorna itens', async () => {
     global.fetch = jest.fn()
+      // 1ª chamada: products.json local vazio
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: jest.fn().mockResolvedValue({ content: [] })
+      })
+      // 2ª chamada: backend vazio
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
         text: jest.fn().mockResolvedValue(JSON.stringify({ content: [], last: true }))
-      })
-      .mockResolvedValueOnce({ ok: false, status: 404, json: jest.fn().mockResolvedValue(null) });
+      });
 
     await expect(Api.getAllActiveProducts()).rejects.toMatchObject({
       name: 'ApiError',

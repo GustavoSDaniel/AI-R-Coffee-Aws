@@ -61,3 +61,14 @@ build/
 .env
 
 docs/MIGRATION_PLAN.md
+
+# Node / CDK
+node_modules/
+cdk.out/
+
+# macOS
+.DS_Store
+
+# Docker Compose (legado do projeto antigo — o deploy é 100% serverless)
+compose.yaml
+docker-compose*.yml

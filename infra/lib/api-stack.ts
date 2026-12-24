@@ -5,7 +5,9 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
+import { AccessLogFormat } from 'aws-cdk-lib/aws-apigateway';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -54,6 +56,17 @@ export class ApiStack extends cdk.Stack {
         const STRIPE_SECRET_KEY_PARAM = '/ai-r-coffee/stripe/secret-key';
         const STRIPE_WEBHOOK_SECRET_PARAM = '/ai-r-coffee/stripe/webhook-secret';
 
+        // LogGroup explícito com retenção de 14 dias (sem o legado `logRetention`,
+        // que cria um CustomResource para atualizar o grupo retroativamente). O
+        // nome é determinístico e NÃO casa com o nome físico da Lambda
+        // (auto-gerado), evitando o erro "already exists" quando a Lambda já
+        // criou `/aws/lambda/<nome>` por conta própria.
+        const fnLogGroup = new logs.LogGroup(this, 'ApiLogGroup', {
+            logGroupName: '/aws/lambda/ai-r-coffee-api',
+            retention: logs.RetentionDays.TWO_WEEKS,
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+        });
+
         const fn = new lambda.DockerImageFunction(this, 'ApiFunction', {
             description: 'API Spring Boot da loja AI/R Coffee (catálogo + checkout + webhook)',
             code: lambda.DockerImageCode.fromImageAsset(
@@ -64,6 +77,7 @@ export class ApiStack extends cdk.Stack {
             architecture: lambda.Architecture.X86_64,
             memorySize: 2048,
             timeout: cdk.Duration.seconds(29), // limite máximo do HTTP API
+            logGroup: fnLogGroup,
             environment: {
                 PORT: '8080',
                 SERVER_PORT: '8080',
@@ -96,6 +110,13 @@ export class ApiStack extends cdk.Stack {
 
         const integration = new HttpLambdaIntegration('ApiIntegration', fn);
 
+        // Log de acesso do API Gateway: log group explícito, retenção 14 dias.
+        const accessLogGroup = new logs.LogGroup(this, 'ApiAccessLogGroup', {
+            logGroupName: '/aws/apigateway/ai-r-coffee-api',
+            retention: logs.RetentionDays.TWO_WEEKS,
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+        });
+
         const httpApi = new apigwv2.HttpApi(this, 'HttpApi', {
             description: 'API pública da loja AI/R Coffee',
             corsPreflight: {
@@ -109,6 +130,9 @@ export class ApiStack extends cdk.Stack {
                 allowMethods: [apigwv2.CorsHttpMethod.ANY],
                 allowHeaders: ['*'],
             },
+            // Sem stage implícito: criamos um $default explícito com throttle e
+            // access log abaixo.
+            createDefaultStage: false,
         });
 
         httpApi.addRoutes({
@@ -121,6 +145,54 @@ export class ApiStack extends cdk.Stack {
             methods: [apigwv2.HttpMethod.ANY],
             integration,
         });
+
+        // Rotas explícitas para os endpoints sensíveis, para permitir throttle
+        // por rota (RouteSettings). Elas vencem o catch-all /{proxy+} e entregam
+        // o MESMO caminho completo ao Spring (a integração é a mesma).
+        httpApi.addRoutes({
+            path: '/api/v1/checkout/session',
+            methods: [apigwv2.HttpMethod.POST],
+            integration,
+        });
+        httpApi.addRoutes({
+            path: '/api/v1/orders/{orderId}',
+            methods: [apigwv2.HttpMethod.GET],
+            integration,
+        });
+
+        // Stage $default com throttle padrão (20 req/s, burst 40) + access log.
+        // O webhook /webhook/stripe NÃO tem RouteSettings específico: herda o
+        // padrão do stage (não é limitado de forma agressiva).
+        const defaultStage = httpApi.addStage('DefaultStage', {
+            stageName: '$default',
+            autoDeploy: true,
+            throttle: {
+                rateLimit: 20,
+                burstLimit: 40,
+            },
+            accessLogSettings: {
+                destination: new apigwv2.LogGroupLogDestination(accessLogGroup),
+                format: AccessLogFormat.jsonWithStandardFields(),
+            },
+        });
+
+        // Throttle mais restritivo em checkout/orders (operações que criam sessão
+        // Stripe / consultam pedidos): menos tolerante que o padrão do stage.
+        // Sem reserved concurrency (o throttle de API é suficiente e não limita a
+        // concorrência da Lambda).
+        // `routeSettings` é `any` no L1 (CfnStage): usa os nomes CloudFormation
+        // (PascalCase) diretamente, sem a renomeação que o CDK faz em props tipadas.
+        const cfnStage = defaultStage.node.defaultChild as apigwv2.CfnStage;
+        cfnStage.routeSettings = {
+            'POST /api/v1/checkout/session': {
+                ThrottlingBurstLimit: 10,
+                ThrottlingRateLimit: 5,
+            },
+            'GET /api/v1/orders/{orderId}': {
+                ThrottlingBurstLimit: 10,
+                ThrottlingRateLimit: 5,
+            },
+        };
 
         this.seedData(props.table);
         this.generateRuntimeConfig(props, httpApi.apiEndpoint);

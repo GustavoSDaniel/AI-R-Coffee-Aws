@@ -1,6 +1,7 @@
 package com.gustavosdaniel.aircoffeeapi.service;
 
 import com.gustavosdaniel.aircoffeeapi.config.SecretsProvider;
+import com.gustavosdaniel.aircoffeeapi.exception.SnsPublishException;
 import com.gustavosdaniel.aircoffeeapi.service.StripeWebhookService.PaymentConfirmedEvent;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
@@ -17,6 +18,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -116,5 +118,32 @@ class StripeWebhookServiceTest {
         }
 
         verify(snsPublisher, never()).publish(any());
+    }
+
+    @Test
+    void snsPublishFailure_propagatesException() throws Exception {
+        when(secretsProvider.getStripeWebhookSecret()).thenReturn("whsec_test");
+
+        String orderId = UUID.randomUUID().toString();
+
+        EventDataObjectDeserializer deserializer = mock(EventDataObjectDeserializer.class);
+        when(deserializer.getRawJson())
+                .thenReturn("{\"id\":\"cs_123\",\"client_reference_id\":\"" + orderId + "\"}");
+
+        Event event = mock(Event.class);
+        when(event.getId()).thenReturn("evt_123");
+        when(event.getType()).thenReturn("checkout.session.completed");
+        when(event.getDataObjectDeserializer()).thenReturn(deserializer);
+
+        doThrow(new SnsPublishException("Falha no SNS", new RuntimeException("erro")))
+                .when(snsPublisher).publish(any());
+
+        try (MockedStatic<Webhook> webhook = mockStatic(Webhook.class)) {
+            webhook.when(() -> Webhook.constructEvent(any(), any(), any()))
+                    .thenReturn(event);
+
+            assertThatThrownBy(() -> service().handle("{}", "sig"))
+                    .isInstanceOf(SnsPublishException.class);
+        }
     }
 }

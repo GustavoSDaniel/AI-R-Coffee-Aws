@@ -40,4 +40,13 @@ test('DatabaseStack cria tabela single-table com GSI invertido e on-demand', () 
     DeletionPolicy: 'Retain',
     UpdateReplacePolicy: 'Retain',
   });
+
+  // TTL habilitado no atributo "ttl" (habilita a expiração sem substituir a
+  // tabela; usado só em pedidos PENDING).
+  template.hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+    TimeToLiveSpecification: {
+      AttributeName: 'ttl',
+      Enabled: true,
+    },
+  });
 });

@@ -7,9 +7,12 @@ import com.gustavosdaniel.aircoffeeapi.domain.po.TableItem;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbIndex;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
+import software.amazon.awssdk.enhanced.dynamodb.Expression;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
+import software.amazon.awssdk.enhanced.dynamodb.model.PutItemEnhancedRequest;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryEnhancedRequest;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -47,6 +50,44 @@ public class OrderRepository {
             table.putItem(toOrderLineItem(order.getId(), line));
         }
         return order;
+    }
+
+    /**
+     * Reserva uma chave de idempotência de checkout com gravação condicional.
+     *
+     * Grava um item {@code IDEM#<key> / META} (itemType = IDEMPOTENCY) apenas se
+     * ele ainda não existir ({@code attribute_not_exists(PK)}). Se a chave já foi
+     * usada, devolve a URL da sessão original para que o checkout repetido não
+     * crie um segundo pedido nem cobre o cliente duas vezes.
+     *
+     * @return {@code Optional.empty()} quando a reserva venceu (primeiro uso),
+     *         ou a URL da sessão já existente quando a chave é repetida.
+     */
+    public Optional<String> reserveIdempotencyKey(String key, UUID orderId, String sessionId, String sessionUrl) {
+        TableItem pointer = new TableItem();
+        pointer.setPk("IDEM#" + key);
+        pointer.setSk("META");
+        pointer.setItemType("IDEMPOTENCY");
+        pointer.setId(orderId.toString());
+        pointer.setSessionId(sessionId);
+        pointer.setSessionUrl(sessionUrl);
+        pointer.setCreatedAt(OffsetDateTime.now().toString());
+
+        try {
+            table.putItem(PutItemEnhancedRequest.builder(TableItem.class)
+                    .item(pointer)
+                    .conditionExpression(Expression.builder()
+                            .expression("attribute_not_exists(PK)")
+                            .build())
+                    .build());
+            return Optional.empty();
+        } catch (ConditionalCheckFailedException e) {
+            TableItem existing = table.getItem(Key.builder()
+                    .partitionValue("IDEM#" + key)
+                    .sortValue("META")
+                    .build());
+            return Optional.ofNullable(existing == null ? null : existing.getSessionUrl());
+        }
     }
 
     public Optional<Order> findById(UUID id) {
@@ -100,6 +141,12 @@ public class OrderRepository {
         item.setSessionId(order.getSessionId());
         item.setCreatedAt(order.getCreatedAt().toString());
         item.setUpdatedAt(order.getUpdatedAt().toString());
+        // TTL apenas em PENDING: expira junto com a sessão Stripe (~24h) caso o
+        // pagamento nunca seja confirmado. PAID/FAILED/CANCELLED não recebem TTL
+        // (removido no confirm-order) — catálogo/estoque nunca têm TTL.
+        if (order.getStatus() == OrderStatus.PENDING) {
+            item.setTtl(order.getCreatedAt().plusHours(24).toEpochSecond());
+        }
         return item;
     }
 

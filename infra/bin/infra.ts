@@ -21,12 +21,22 @@ const identity = new IdentityStack(app, 'AirCoffee-Identity', {
 
 const database = new DatabaseStack(app, 'AirCoffee-Database', { env });
 
+// E-mail de alertas (orçamento + alarmes de DLQ). Vem de `-c alertEmail=...`
+// ou da env ALERT_EMAIL — nunca fica hardcoded/commitado no repositório.
+const alertEmail = process.env.ALERT_EMAIL ?? app.node.tryGetContext('alertEmail');
+if (!alertEmail || alertEmail.trim() === '') {
+    throw new Error(
+        'alertEmail é obrigatório: passe `-c alertEmail=voce@exemplo.com` ou defina a variável ALERT_EMAIL.'
+    );
+}
+
 const events = new EventsStack(app, 'AirCoffee-Events', {
     env,
     table: database.table,
     // Identidade SES verificada usada como remetente (sandbox: precisa ser um
     // endereço verificado). Ajustar via `--context sesFromEmail=...`.
     sesFromEmail: app.node.tryGetContext('sesFromEmail') ?? 'gutizica@gmail.com',
+    alertEmail,
 });
 
 new ApiStack(app, 'AirCoffee-Api', {

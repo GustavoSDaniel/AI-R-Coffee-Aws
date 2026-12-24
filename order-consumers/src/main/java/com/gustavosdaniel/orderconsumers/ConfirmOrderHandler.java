@@ -2,14 +2,19 @@ package com.gustavosdaniel.orderconsumers;
 
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
+import com.amazonaws.services.lambda.runtime.events.SQSBatchResponse;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.CancellationReason;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
+import software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException;
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItem;
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsRequest;
 import software.amazon.awssdk.services.dynamodb.model.Update;
+import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -25,15 +30,23 @@ import java.util.Map;
  *   <li>decrementa o estoque de cada item (condição {@code quantity >= n}).</li>
  * </ol>
  *
- * Idempotência: se o pedido já estiver {@code PAID} (reenvio do webhook), o handler
- * retorna sem fazer nada. Falhas de transação propagam a exceção para a DLQ via SQS.
+ * Retorna {@link SQSBatchResponse} (a fonte usa {@code reportBatchItemFailures}):
+ * cada registro é processado em isolamento e apenas {@code messageId}s de falhas
+ * transitórias são devolvidos para reentrega. Erros permanentes de negócio são
+ * confirmados (ack) sem retry infinito:
+ * <ul>
+ *   <li>pedido já {@code PAID} (reenvio/corrida) → idempotente, ack;</li>
+ *   <li>falta de estoque pós-pagamento → marca {@code FAILED} e ack.</li>
+ * </ul>
  */
-public class ConfirmOrderHandler implements RequestHandler<SQSEvent, String> {
+public class ConfirmOrderHandler implements RequestHandler<SQSEvent, SQSBatchResponse> {
 
     private static final String GSI1 = "GSI1";
     private static final String ITEM_TYPE_ORDER = "ORDER";
     private static final String STATUS_PENDING = "PENDING";
     private static final String STATUS_PAID = "PAID";
+    private static final String STATUS_FAILED = "FAILED";
+    private static final String CODE_CONDITIONAL_CHECK_FAILED = "ConditionalCheckFailed";
 
     private final DynamoDbClient ddb;
     private final String tableName;
@@ -49,19 +62,21 @@ public class ConfirmOrderHandler implements RequestHandler<SQSEvent, String> {
     }
 
     @Override
-    public String handleRequest(SQSEvent event, Context context) {
-        int processed = 0;
+    public SQSBatchResponse handleRequest(SQSEvent event, Context context) {
+        List<SQSBatchResponse.BatchItemFailure> failures = new ArrayList<>();
         for (SQSEvent.SQSMessage message : event.getRecords()) {
             try {
                 PaymentEvent payment = PaymentEvent.fromJson(message.getBody());
                 process(payment);
-                processed++;
             } catch (Exception e) {
-                context.getLogger().log("Falha ao processar mensagem: " + e.getMessage() + "\n");
-                throw new RuntimeException(e);
+                // Falha transitória (DynamoDB indisponível, conflito de transação, etc.):
+                // devolve o messageId para o SQS reentregar apenas esta mensagem.
+                context.getLogger().log("Falha transitória na mensagem " + message.getMessageId()
+                        + ": " + e.getMessage() + "\n");
+                failures.add(new SQSBatchResponse.BatchItemFailure(message.getMessageId()));
             }
         }
-        return "Processed " + processed + " message(s)";
+        return new SQSBatchResponse(failures);
     }
 
     private void process(PaymentEvent payment) {
@@ -86,8 +101,61 @@ public class ConfirmOrderHandler implements RequestHandler<SQSEvent, String> {
             ));
         }
 
-        ddb.transactWriteItems(TransactWriteItemsRequest.builder()
-                .transactItems(transacts)
+        try {
+            ddb.transactWriteItems(TransactWriteItemsRequest.builder()
+                    .transactItems(transacts)
+                    .build());
+        } catch (TransactionCanceledException e) {
+            if (isOrderAlreadyPaid(e)) {
+                // Corrida entre duas execuções: outra já confirmou o pedido. Idempotente.
+                return;
+            }
+            if (isStockShortage(e)) {
+                // Falta de estoque pós-pagamento: erro permanente. Marca FAILED e ack
+                // (sem retry infinito). O status FAILED é o da OrderStatus da API.
+                try {
+                    markFailed(order.get("PK").s(), order.get("SK").s());
+                } catch (ConditionalCheckFailedException race) {
+                    // Outra execução já mudou o status; nada a fazer.
+                }
+                return;
+            }
+            // Conflito transitório (TransactionConflict/Throttling): propaga para retry.
+            throw e;
+        }
+    }
+
+    private boolean isOrderAlreadyPaid(TransactionCanceledException e) {
+        List<CancellationReason> reasons = e.cancellationReasons();
+        // reasons[0] é a confirmação do pedido (primeiro item da transação).
+        return reasons != null && !reasons.isEmpty()
+                && CODE_CONDITIONAL_CHECK_FAILED.equals(reasons.get(0).code());
+    }
+
+    private boolean isStockShortage(TransactionCanceledException e) {
+        List<CancellationReason> reasons = e.cancellationReasons();
+        if (reasons == null || reasons.isEmpty()) {
+            return false;
+        }
+        // reasons[1..] são os decrementos de estoque.
+        return reasons.stream().skip(1)
+                .anyMatch(r -> CODE_CONDITIONAL_CHECK_FAILED.equals(r.code()));
+    }
+
+    private void markFailed(String pk, String sk) {
+        ddb.updateItem(UpdateItemRequest.builder()
+                .tableName(tableName)
+                .key(Map.of("PK", s(pk), "SK", s(sk)))
+                // Remove o TTL junto: FAILED é estado terminal pós-pagamento e o
+                // pedido não deve expirar da tabela.
+                .updateExpression("SET #status = :failed, updatedAt = :now REMOVE ttl")
+                .conditionExpression("#status = :pending")
+                .expressionAttributeNames(Map.of("#status", "status"))
+                .expressionAttributeValues(Map.of(
+                        ":failed", s(STATUS_FAILED),
+                        ":now", s(Instant.now().toString()),
+                        ":pending", s(STATUS_PENDING)
+                ))
                 .build());
     }
 
@@ -100,8 +168,10 @@ public class ConfirmOrderHandler implements RequestHandler<SQSEvent, String> {
                                 "SK", s(sk)
                         ))
                         // `status` é palavra reservada do DynamoDB: usa alias #status
-                        // com expressionAttributeNames.
-                        .updateExpression("SET #status = :paid, updatedAt = :now")
+                        // com expressionAttributeNames. REMOVE ttl: o pedido PAID é
+                        // definitivo e não deve mais expirar (o TTL era só para
+                        // PENDING abandonado).
+                        .updateExpression("SET #status = :paid, updatedAt = :now REMOVE ttl")
                         .conditionExpression("#status = :pending")
                         .expressionAttributeNames(Map.of("#status", "status"))
                         .expressionAttributeValues(Map.of(

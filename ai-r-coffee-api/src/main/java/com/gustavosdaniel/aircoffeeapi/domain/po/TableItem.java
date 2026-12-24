@@ -60,6 +60,16 @@ public class TableItem {
     private String sessionId;
     private String productId;
 
+    // idempotência do checkout (itemType = IDEMPOTENCY): guarda a URL da sessão
+    // para devolver a mesma sessão em requisições repetidas com a mesma chave.
+    private String sessionUrl;
+
+    // TTL DynamoDB (epoch em segundos). Preenchido SOMENTE em pedidos PENDING
+    // (expira junto com a sessão Stripe, ~24h) e removido quando o pedido sai de
+    // PENDING (PAID/FAILED). Nunca em catálogo/estoque. Long (boxed) e não long:
+    // nulo omite o atributo — 0 expiraria o item imediatamente.
+    private Long ttl;
+
     public TableItem() {}
 
     @DynamoDbPartitionKey
@@ -280,5 +290,23 @@ public class TableItem {
 
     public void setProductId(String productId) {
         this.productId = productId;
+    }
+
+    @DynamoDbAttribute("sessionUrl")
+    public String getSessionUrl() {
+        return sessionUrl;
+    }
+
+    public void setSessionUrl(String sessionUrl) {
+        this.sessionUrl = sessionUrl;
+    }
+
+    @DynamoDbAttribute("ttl")
+    public Long getTtl() {
+        return ttl;
+    }
+
+    public void setTtl(Long ttl) {
+        this.ttl = ttl;
     }
 }

@@ -2,6 +2,7 @@ package com.gustavosdaniel.orderconsumers;
 
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
+import com.amazonaws.services.lambda.runtime.events.SQSBatchResponse;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -15,16 +16,19 @@ import software.amazon.awssdk.services.sesv2.model.EmailContent;
 import software.amazon.awssdk.services.sesv2.model.Message;
 import software.amazon.awssdk.services.sesv2.model.SendEmailRequest;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Consumidor {@code send-email} (Java puro, sem Spring).
  *
- * Lê o pedido confirmado e dispara o e-mail de confirmação via SES. Se o SES
- * estiver em sandbox (destinatário não verificado), a exceção propaga para a
- * DLQ sem afetar o pedido — que já foi confirmado pelo {@code confirm-order}.
+ * Lê o pedido confirmado e dispara o e-mail de confirmação via SES. Falhas de
+ * envio (ex.: SES em sandbox, destinatário não verificado) são devolvidas como
+ * {@code messageId} no {@link SQSBatchResponse} (falha parcial), indo para a DLQ
+ * após os retries — sem afetar o pedido, já confirmado pelo {@code confirm-order}.
  */
-public class SendEmailHandler implements RequestHandler<SQSEvent, String> {
+public class SendEmailHandler implements RequestHandler<SQSEvent, SQSBatchResponse> {
 
     private static final String GSI1 = "GSI1";
     private static final String ITEM_TYPE_ORDER = "ORDER";
@@ -52,19 +56,19 @@ public class SendEmailHandler implements RequestHandler<SQSEvent, String> {
     }
 
     @Override
-    public String handleRequest(SQSEvent event, Context context) {
-        int sent = 0;
+    public SQSBatchResponse handleRequest(SQSEvent event, Context context) {
+        List<SQSBatchResponse.BatchItemFailure> failures = new ArrayList<>();
         for (SQSEvent.SQSMessage message : event.getRecords()) {
             try {
                 PaymentEvent payment = PaymentEvent.fromJson(message.getBody());
                 send(payment);
-                sent++;
             } catch (Exception e) {
-                context.getLogger().log("Falha ao enviar e-mail: " + e.getMessage() + "\n");
-                throw new RuntimeException(e);
+                context.getLogger().log("Falha transitória ao enviar e-mail da mensagem "
+                        + message.getMessageId() + ": " + e.getMessage() + "\n");
+                failures.add(new SQSBatchResponse.BatchItemFailure(message.getMessageId()));
             }
         }
-        return "Sent " + sent + " email(s)";
+        return new SQSBatchResponse(failures);
     }
 
     private void send(PaymentEvent payment) {

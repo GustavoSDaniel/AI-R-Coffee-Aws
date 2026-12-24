@@ -18,6 +18,7 @@ import software.amazon.awssdk.enhanced.dynamodb.model.PageIterable;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryEnhancedRequest;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -158,5 +159,40 @@ class OrderRepositoryTest {
         Optional<Order> result = repository.findById(orderId);
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void savePendingOrderSetsTtlTwentyFourHoursAhead() {
+        repository.save(orderWithItems());
+
+        ArgumentCaptor<TableItem> captor = ArgumentCaptor.forClass(TableItem.class);
+        verify(table, times(2)).putItem(captor.capture());
+
+        List<TableItem> items = captor.getAllValues();
+        TableItem order = items.get(0);
+        TableItem line = items.get(1);
+
+        // TTL = createdAt + 24h (expira junto com a sessão Stripe), em epoch segundos.
+        long now = OffsetDateTime.now().toEpochSecond();
+        long expected = now + 24 * 3600;
+        assertThat(order.getTtl()).isNotNull();
+        assertThat(order.getTtl()).isBetween(expected - 60, expected + 60);
+
+        // O item de linha (ORDER_ITEM) NUNCA carrega TTL — só o pedido.
+        assertThat(line.getTtl()).isNull();
+    }
+
+    @Test
+    void saveNonPendingOrderDoesNotSetTtl() {
+        Order order = orderWithItems();
+        order.setStatus(OrderStatus.PAID);
+
+        repository.save(order);
+
+        ArgumentCaptor<TableItem> captor = ArgumentCaptor.forClass(TableItem.class);
+        verify(table, times(2)).putItem(captor.capture());
+
+        TableItem persisted = captor.getAllValues().get(0);
+        assertThat(persisted.getTtl()).isNull();
     }
 }

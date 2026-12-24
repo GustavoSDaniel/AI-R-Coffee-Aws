@@ -42,6 +42,10 @@ public class StripeWebhookService {
         Event event = Webhook.constructEvent(payload, sigHeader, secretsProvider.getStripeWebhookSecret());
 
         if (!CHECKOUT_SESSION_COMPLETED.equals(event.getType())) {
+            // Inclui `checkout.session.expired`, ignorado de propósito: o estoque
+            // só é baixado no PAID (confirm-order, TransactWriteItems condicional),
+            // então não há reserva em PENDING para desfazer — o pedido permanece
+            // PENDING e ficará para o job de reconciliação (fora do escopo aqui).
             log.info("Evento do Stripe ignorado: {}", event.getType());
             return;
         }

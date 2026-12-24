@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,10 +26,11 @@ public class CheckoutController implements CheckoutOpenApi {
 
     @PostMapping("/session")
     public ResponseEntity<Map<String, String>> createSession(
-            @Valid @RequestBody CheckoutRequest request
+            @Valid @RequestBody CheckoutRequest request,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) throws StripeException {
 
-        String url = checkoutService.createCheckoutSession(request);
+        String url = checkoutService.createCheckoutSession(request, idempotencyKey);
 
         return ResponseEntity.ok(Map.of("url", url));
     }
