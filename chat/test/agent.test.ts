@@ -172,3 +172,60 @@ test("erro da ferramenta não derruba o laço", async () => {
   );
   assert.equal(out.answer, "Não encontrei.");
 });
+
+test("mantém 'Fonte:' válida no outcome", async () => {
+  const buscarFaq = async () => ({
+    trechos: [
+      { title: "compras-e-pagamento", text: "Use o botão de compra.", score: 0.8 },
+    ],
+  });
+  const converse = scripted([
+    { text: "", toolUses: [faqTool], stopReason: "tool_use" },
+    {
+      text: '{"answer":"Você compra pelo botão. Fonte: compras-e-pagamento","refused":false}',
+      toolUses: [],
+      stopReason: "end_turn",
+    },
+  ]);
+  const out = await runAgent(
+    [{ role: "user", content: "Como comprar?" }],
+    opts(converse, { buscarFaq }),
+  );
+  assert.equal(out.answer, "Você compra pelo botão. Fonte: compras-e-pagamento");
+  assert.deepEqual(out.sources, ["compras-e-pagamento"]);
+});
+
+test("remove 'Fonte:' fabricada do outcome (sem fonte recuperada)", async () => {
+  const converse = scripted([
+    {
+      text: '{"answer":"Não encontrei. Fonte: <não aplicável>","refused":false}',
+      toolUses: [],
+      stopReason: "end_turn",
+    },
+  ]);
+  const out = await runAgent(
+    [{ role: "user", content: "Tem cupom?" }],
+    opts(converse),
+  );
+  assert.equal(out.answer, "Não encontrei.");
+});
+
+test("recusa remove toda 'Fonte:' mesmo quando a fonte é real", async () => {
+  const buscarFaq = async () => ({
+    trechos: [{ title: "sobre-a-loja", text: "A loja...", score: 0.8 }],
+  });
+  const converse = scripted([
+    { text: "", toolUses: [faqTool], stopReason: "tool_use" },
+    {
+      text: '{"answer":"Não posso ajudar com isso. Fonte: sobre-a-loja","refused":true}',
+      toolUses: [],
+      stopReason: "end_turn",
+    },
+  ]);
+  const out = await runAgent(
+    [{ role: "user", content: "Qual meu CPF?" }],
+    opts(converse, { buscarFaq }),
+  );
+  assert.equal(out.refused, true);
+  assert.equal(out.answer, "Não posso ajudar com isso.");
+});

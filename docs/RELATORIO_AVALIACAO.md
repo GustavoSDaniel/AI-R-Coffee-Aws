@@ -218,4 +218,21 @@ Latência associada (medida): assistente frio ~2,6 s / quente p50 ~1,4 s; busca 
 2. **Reforçar a regra 3 no prompt com contra-exemplo + formato**: em "não definido/[CONFIRMAR]", exigir `"Fonte: <arquivo>"`; em recusas, `refused:true` **sem** fonte — e dar exemplo negativo de `<título>`/`política-de-privacidade`.
 3. **Subir o gate de fora-de-domínio na busca** (ex.: cosseno < 0,20 → vazio) e/ou adicionar termo de guarda lexical ("passagem", "notebook") para reduzir os vazamentos s32/s33.
 
-> Rodadas de melhoria não executadas neste ciclo — registrar antes/depois quando forem aplicadas (re-rodar `eval:rag`/`eval:search` e comparar).
+### 8.1 Rodada de melhoria aplicada — citação do assistente (recomendação 1)
+
+**Antes:** 5 de 32 respostas citavam fonte inexistente (`c18` `"<não aplicável>"`,
+`c19`/`c21`/`c28` `"<título>"`, `c23` `"política-de-privacidade"`).
+
+**Depois:** pós-processamento determinístico em `chat/src/agent.ts` valida cada
+`"Fonte: <X>"` contra os títulos realmente recuperados (`buscar_faq`), os nomes
+dos produtos e os arquivos reais de `rag-docs/` (comparação normalizada). Se não
+bater, remove a citação; em recusa, remove sempre; nunca inventa uma fonte nova.
+Verificado por testes de unidade (`chat/test/parse.test.ts` e
+`chat/test/agent.test.ts`): citação válida é mantida, `<não aplicável>`/`<título>`/
+`política-de-privacidade` são removidos, e resposta sem `"Fonte:"` fica intacta.
+
+> **Re-executado** `eval:rag` em 2026-12-28 (perfil `aluno`): **0** ocorrências de
+> `"Fonte:"` nas respostas (antes: 5 fabricadas) — nenhuma de `<não aplicável>`,
+> `<título>` ou `política-de-privacidade`. A verificação fina de citação/fundamentação
+> continua manual (§2.3); a métrica automática `citation_rate` varia entre rodadas
+> (não-determinismo nas chamadas de ferramenta), independente desta correção.

@@ -7,7 +7,7 @@
  * o SDK.
  */
 
-import { extractFinalAnswer } from "./parse.js";
+import { extractFinalAnswer, stripFabricatedSources } from "./parse.js";
 import type { BuscarFaq, BuscarProdutos } from "./tools.js";
 import type { ProductInfo } from "./catalog.js";
 
@@ -64,6 +64,36 @@ export interface AgentOutcome {
 const SAFETY_FALLBACK =
   "Não posso responder a isso. Posso ajudar com dúvidas sobre a loja e o catálogo da AI/R Coffee.";
 
+/**
+ * Títulos/arquivos reais da base (`rag-docs/`), usados como referência para
+ * validar a citação "Fonte: <X>" do modelo. A comparação é normalizada (caixa
+ * baixa, sem acentos), então tanto o slug do arquivo quanto o título humano
+ * (frontmatter) são reconhecidos.
+ */
+const KNOWN_SOURCE_TITLES = [
+  "sobre-a-loja",
+  "compras-e-pagamento",
+  "trocas-e-devolucoes",
+  "guia-de-cafes-e-preparo",
+  "catalogo-e-categorias",
+];
+
+/**
+ * Títulos válidos para citação: os realmente recuperados pelas ferramentas
+ * (`sources`), os nomes dos produtos (`products`) e os arquivos conhecidos da
+ * base. Em recusa, devolve vazio (remove toda citação).
+ */
+function validCitationTitles(
+  sources: Set<string>,
+  products: Map<string, ProductInfo>,
+  refused: boolean,
+): string[] {
+  if (refused) return [];
+  const titles = [...sources, ...KNOWN_SOURCE_TITLES];
+  for (const p of products.values()) titles.push(p.name);
+  return titles;
+}
+
 export async function runAgent(
   history: HistoryMessage[],
   options: AgentOptions,
@@ -110,8 +140,12 @@ export async function runAgent(
     }
 
     const { answer, refused } = extractFinalAnswer(turn.text);
+    const cleaned = stripFabricatedSources(
+      answer,
+      validCitationTitles(sources, products, refused),
+    );
     return {
-      answer: answer || SAFETY_FALLBACK,
+      answer: cleaned || SAFETY_FALLBACK,
       sources: [...sources],
       products: [...products.values()],
       refused,
@@ -120,8 +154,12 @@ export async function runAgent(
 
   // Esgotou o laço sem resposta final: usa o último texto (ou fallback).
   const { answer, refused } = extractFinalAnswer(lastText);
+  const cleaned = stripFabricatedSources(
+    answer,
+    validCitationTitles(sources, products, refused),
+  );
   return {
-    answer: answer || SAFETY_FALLBACK,
+    answer: cleaned || SAFETY_FALLBACK,
     sources: [...sources],
     products: [...products.values()],
     refused,

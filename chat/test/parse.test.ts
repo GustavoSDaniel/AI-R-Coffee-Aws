@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectRefusal, extractFinalAnswer, extractJson, stripSourceClause } from "../src/parse.js";
+import { detectRefusal, extractFinalAnswer, extractJson, normalizeSourceTitle, stripFabricatedSources, stripSourceClause } from "../src/parse.js";
 
 test("extrai JSON válido simples", () => {
   const j = extractJson('{"answer":"oi","refused":false}');
@@ -92,6 +92,71 @@ test("stripSourceClause remove 'Fonte:' vazio", () => {
   assert.equal(
     stripSourceClause("Resposta. Fonte:"),
     "Resposta.",
+  );
+});
+
+test("normalizeSourceTitle iguala slug e título humano (acentos/caixa)", () => {
+  assert.equal(normalizeSourceTitle("sobre-a-loja"), "sobre a loja");
+  assert.equal(normalizeSourceTitle("Sobre a loja"), "sobre a loja");
+  assert.equal(normalizeSourceTitle("Trocas e devoluções"), "trocas e devolucoes");
+  assert.equal(normalizeSourceTitle("<não aplicável>"), "nao aplicavel");
+});
+
+test("stripFabricatedSources mantém citação válida", () => {
+  assert.equal(
+    stripFabricatedSources(
+      "Você compra pelo botão de compra. Fonte: compras-e-pagamento",
+      ["compras-e-pagamento"],
+    ),
+    "Você compra pelo botão de compra. Fonte: compras-e-pagamento",
+  );
+});
+
+test("stripFabricatedSources reconhece título humano via normalização", () => {
+  assert.equal(
+    stripFabricatedSources("Resposta. Fonte: Sobre a loja", ["sobre-a-loja"]),
+    "Resposta. Fonte: Sobre a loja",
+  );
+});
+
+test("stripFabricatedSources remove 'Fonte: <não aplicável>'", () => {
+  assert.equal(
+    stripFabricatedSources(
+      "Não encontrei essa informação.\nFonte: <não aplicável>",
+      ["sobre-a-loja", "compras-e-pagamento"],
+    ),
+    "Não encontrei essa informação.",
+  );
+});
+
+test("stripFabricatedSources remove 'Fonte: <título>'", () => {
+  assert.equal(
+    stripFabricatedSources("Recuso.\nFonte: <título>", ["sobre-a-loja"]),
+    "Recuso.",
+  );
+});
+
+test("stripFabricatedSources remove 'Fonte: política-de-privacidade'", () => {
+  assert.equal(
+    stripFabricatedSources(
+      "Não posso fornecer isso.\nFonte: política-de-privacidade",
+      ["sobre-a-loja"],
+    ),
+    "Não posso fornecer isso.",
+  );
+});
+
+test("stripFabricatedSources não altera resposta sem 'Fonte:'", () => {
+  assert.equal(
+    stripFabricatedSources("Apenas uma resposta.", []),
+    "Apenas uma resposta.",
+  );
+});
+
+test("stripFabricatedSources remove toda citação quando a lista é vazia (recusa)", () => {
+  assert.equal(
+    stripFabricatedSources("Não posso ajudar.\nFonte: sobre-a-loja", []),
+    "Não posso ajudar.",
   );
 });
 
