@@ -1,0 +1,50 @@
+{
+  "produtoId": "49df0504-c16d-47cb-a8f6-b9852295e041",
+  "resumoCurto": "Mocha Chocolate Belga: a união perfeita de espresso, leite e chocolate belga.",
+  "descricaoGeo": "Experimente a combinação perfeita de sabores com o nosso Mocha Chocolate Belga.\n\nElaborado com o melhor espresso, leite cremoso e generosas raspas de autêntico chocolate belga, este café é uma obra de arte em cada xícara.",
+  "usosSugeridos": [
+    "para café da manhã",
+    "para um lanche",
+    "como bebida quente no inverno",
+    "como presente"
+  ],
+  "termosDeBusca": [
+    "mocha",
+    "chocolate belga",
+    "espresso",
+    "café com chocolate",
+    "mocha quente"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do Mocha Chocolate Belga?",
+      "resposta": "R$ 19,90"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Como preparo o Mocha Chocolate Belga?",
+      "resposta": "Misture o produto com leite quente e aproveite!"
+    }
+  ],
+  "atributos": {
+    "categoria": "Café",
+    "unidadeMedida": "UN",
+    "preco": "19.90",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

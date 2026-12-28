@@ -1,0 +1,52 @@
+{
+  "produtoId": "d8dde74c-a015-466b-8b84-d93243870360",
+  "resumoCurto": "Caneca artesanal com ilustração exclusiva de uma capivara coando café.",
+  "descricaoGeo": "A Caneca Capivara Barista é uma peça de cerâmica artesanal que traz uma ilustração exclusiva de uma capivara coando café. Ideal para os amantes de café e decoração única.\n\nCom design encantador e durável, esta caneca é perfeita para aquecer suas mãos e seu coração durante o dia.",
+  "usosSugeridos": [
+    "Para tomar café da manhã",
+    "Para um café no escritório",
+    "Como presente para um amante de café"
+  ],
+  "termosDeBusca": [
+    "Caneca artesanal",
+    "Caneca com ilustração",
+    "Caneca capivara",
+    "Caneca barista",
+    "Caneca decorativa",
+    "Caneca café",
+    "Caneca única",
+    "Caneca cerâmica"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço da Caneca Capivara Barista?",
+      "resposta": "R$ 55,00"
+    },
+    {
+      "pergunta": "Qual é a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual é a categoria do produto?",
+      "resposta": "Lifestyle"
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "55.00",
+    "material": "cerâmica",
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

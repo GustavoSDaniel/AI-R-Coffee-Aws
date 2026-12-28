@@ -1,0 +1,51 @@
+{
+  "produtoId": "08d78398-ce75-477a-956b-1033e99fd469",
+  "resumoCurto": "Aeropress Original: versátil e indestrutível, ideal para viagens.",
+  "descricaoGeo": "O Aeropress Original é uma ferramenta indispensável para amantes de café. Combinando técnicas de imersão e pressão, ele produz cafés incríveis em qualquer lugar.\n\nSeu design robusto e fácil de limpar o torna perfeito para uso em viagens.",
+  "usosSugeridos": [
+    "para fazer café em viagens",
+    "em casa ou no escritório",
+    "para café rápido e de alta qualidade",
+    "em acampamentos"
+  ],
+  "termosDeBusca": [
+    "Aeropress",
+    "cafeteira Aeropress",
+    "Aeropress Original",
+    "acessórios para café",
+    "ferramenta de café",
+    "cafeteira portátil"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do Aeropress Original?",
+      "resposta": "R$ 320,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do Aeropress Original?",
+      "resposta": "unidade"
+    },
+    {
+      "pergunta": "Como é o método de preparo do Aeropress Original?",
+      "resposta": "combinação de imersão e pressão"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "320.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

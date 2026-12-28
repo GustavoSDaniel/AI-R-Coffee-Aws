@@ -1,0 +1,49 @@
+{
+  "produtoId": "9e1f131e-3d25-4682-9a97-f72ff5669b80",
+  "resumoCurto": "Jarra de inox para Latte Art com bico perfeito.",
+  "descricaoGeo": "A Jarra Leiteira Pitcher é feita de inox e tem capacidade para 350ml. Seu bico é ideal para treinar e criar desenhos incríveis de Latte Art.\n\nApresente sua habilidade com latte art em um estilo profissional.",
+  "usosSugeridos": [
+    "treinar Latte Art",
+    "criar desenhos de latte",
+    "prática de barista"
+  ],
+  "termosDeBusca": [
+    "Jarra de inox",
+    "Jarra para Latte Art",
+    "Pitcher de inox",
+    "Jarra de 350ml",
+    "Acessórios para barista"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é a capacidade da Jarra Leiteira Pitcher?",
+      "resposta": "350ml"
+    },
+    {
+      "pergunta": "Qual é o material da Jarra Leiteira Pitcher?",
+      "resposta": "Inox"
+    },
+    {
+      "pergunta": "Qual é a unidade de medida da Jarra Leiteira Pitcher?",
+      "resposta": "UN"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "75.00",
+    "material": "inox",
+    "capacidade": "350ml",
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

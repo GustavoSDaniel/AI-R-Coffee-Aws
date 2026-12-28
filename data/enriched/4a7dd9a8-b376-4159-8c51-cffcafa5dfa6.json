@@ -1,0 +1,45 @@
+{
+  "produtoId": "4a7dd9a8-b376-4159-8c51-cffcafa5dfa6",
+  "resumoCurto": "Colher de sobremesa/café em inox com detalhe de cerâmica imitando uma patinha de gato.",
+  "descricaoGeo": "A Colherzinha Pata de Gato é uma peça charmosa e funcional para a sua mesa. Feita em inox, ela combina com qualquer ambiente, enquanto o detalhe de cerâmica imitando uma patinha de gato traz um toque de diversão e estilo.\n\nIdeal para servir café ou sobremesas, esta colher é a escolha perfeita para quem busca praticidade e beleza ao mesmo tempo.",
+  "usosSugeridos": [
+    "servir café",
+    "servir sobremesas",
+    "decoração de mesa"
+  ],
+  "termosDeBusca": [
+    "colher de inox",
+    "colher de cerâmica",
+    "colher de patinha de gato",
+    "colher estilosa",
+    "colher para café",
+    "colher para sobremesa"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o material da colher?",
+      "resposta": "A colher é feita em inox com detalhe de cerâmica."
+    },
+    {
+      "pergunta": "Qual a categoria do produto?",
+      "resposta": "A categoria é Lifestyle."
+    },
+    {
+      "pergunta": "Qual o preço da colher?",
+      "resposta": "O preço é R$ 18,90."
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "18.90",
+    "material": "inox",
+    "capacidade": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

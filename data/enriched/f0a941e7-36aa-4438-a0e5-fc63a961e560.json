@@ -1,0 +1,47 @@
+{
+  "produtoId": "f0a941e7-36aa-4438-a0e5-fc63a961e560",
+  "resumoCurto": "Moedor Manual de Cerâmica para moagem consistente sem aquecer os grãos.",
+  "descricaoGeo": "O Moedor Manual de Cerâmica oferece mós cônicas de alta qualidade para uma moagem precisa e eficiente. Ideal para manter a integridade térmica dos grãos, proporcionando um sabor inigualável em cada uso.\n\nSeu design ergonômico garante um manuseio confortável e fácil, permitindo um controle preciso do moinho. A cerâmica de alta resistência garante durabilidade e uma longa vida útil.",
+  "usosSugeridos": [
+    "para moer café",
+    "para moer especiarias",
+    "para moer ervas",
+    "para uso doméstico"
+  ],
+  "termosDeBusca": [
+    "moedor manual",
+    "moedor de cerâmica",
+    "moedor de café",
+    "moedor de especiarias",
+    "moedor de ervas",
+    "acessórios para café",
+    "utensílios de cozinha"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do Moedor Manual de Cerâmica?",
+      "resposta": "R$ 189,90"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual o material do moedor?",
+      "resposta": "cerâmica"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "189.90",
+    "material": "cerâmica",
+    "capacidade": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

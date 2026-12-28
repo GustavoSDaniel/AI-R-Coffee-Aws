@@ -1,0 +1,49 @@
+{
+  "produtoId": "e4651455-7cea-47b1-8b86-2831e0f3babb",
+  "resumoCurto": "Ecobag sustentável com alças reforçadas e estampa tipográfica.",
+  "descricaoGeo": "A Ecobag Powered by Coffee é uma sacola de algodão sustentável que combina praticidade com estilo.\n\nFeita com materiais ecológicos, esta ecobag possui alças reforçadas para maior durabilidade e uma estampa tipográfica que a torna um item essencial para o dia a dia.",
+  "usosSugeridos": [
+    "para compras",
+    "para eventos",
+    "para carregar livros"
+  ],
+  "termosDeBusca": [
+    "ecobag sustentável",
+    "sacola de algodão",
+    "ecobag tipográfica",
+    "bolsa ecológica",
+    "ecobag reforçada"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço da Ecobag Powered by Coffee?",
+      "resposta": "R$ 45,00"
+    },
+    {
+      "pergunta": "Qual é a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual é a categoria do produto?",
+      "resposta": "Lifestyle"
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "45.00",
+    "material": "algodão",
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

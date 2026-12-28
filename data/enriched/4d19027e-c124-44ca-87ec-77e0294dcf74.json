@@ -1,0 +1,50 @@
+{
+  "produtoId": "4d19027e-c124-44ca-87ec-77e0294dcf74",
+  "resumoCurto": "Copo térmico com parede dupla que mantém o café quente por até 4h sem queimar a mão.",
+  "descricaoGeo": "O Copo Térmico Parede Dupla é perfeito para quem busca praticidade e eficiência. Seu design minimalista garante que você mantenha o seu café quente por até 4 horas sem queimar a mão por fora.\n\nIdeal para uso diário, este copo térmico é a escolha perfeita para manter suas bebidas aquecidas durante longas jornadas.",
+  "usosSugeridos": [
+    "para café da manhã",
+    "para viagens",
+    "para escritório",
+    "para piqueniques"
+  ],
+  "termosDeBusca": [
+    "copo térmico",
+    "copo quente",
+    "copo café",
+    "copo parede dupla",
+    "copo aquecimento"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do copo térmico?",
+      "resposta": "O preço do copo térmico é R$ 85,00."
+    },
+    {
+      "pergunta": "Qual é a unidade de medida do produto?",
+      "resposta": "A unidade de medida é 'UN'."
+    },
+    {
+      "pergunta": "Como o copo mantém a bebida quente?",
+      "resposta": "O copo tem uma parede dupla que mantém a bebida quente por até 4 horas."
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "85.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

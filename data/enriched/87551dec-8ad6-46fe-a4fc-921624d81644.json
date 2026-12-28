@@ -1,0 +1,50 @@
+{
+  "produtoId": "87551dec-8ad6-46fe-a4fc-921624d81644",
+  "resumoCurto": "Garrafa térmica charmosa com tampa de gato, ideal para café.",
+  "descricaoGeo": "Mantenha o seu café quente com estilo! Esta garrafa térmica tem um design compacto e uma tampa em formato de orelhas de gato, garantindo praticidade e muito charme.\n\nIdeal para levar o seu café onde quiser, essa garrafa térmica é a escolha perfeita para quem aprecia um bom café com um toque de diversão.",
+  "usosSugeridos": [
+    "para café",
+    "para chá",
+    "para sucos",
+    "para leite quente"
+  ],
+  "termosDeBusca": [
+    "garrafa térmica",
+    "garrafa térmica gato",
+    "garrafa térmica café",
+    "garrafa térmica charmosa",
+    "garrafa térmica 300ml"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço da garrafa térmica Gatinho 300ml?",
+      "resposta": "O preço é R$ 89,90."
+    },
+    {
+      "pergunta": "Qual a unidade de medida da garrafa térmica Gatinho 300ml?",
+      "resposta": "A unidade de medida é 'UN'."
+    },
+    {
+      "pergunta": "Qual o material da garrafa térmica Gatinho 300ml?",
+      "resposta": "O material não foi especificado na ficha."
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "89.90",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "produtoId": "6ee16d7c-e47a-4213-bd19-93a043b40fde",
+  "resumoCurto": "Transforme sua casa numa cafeteria com a Vela Aromática Vanilla Latte.",
+  "descricaoGeo": "A Vela Aromática Vanilla Latte traz um toque de sofisticação e aromatização para sua casa. Feita de cera de soja, ela queima por impressionantes 30 horas, proporcionando um aroma delicioso de Vanilla Latte.\n\nIdeal para criar um ambiente acolhedor e agradável, essa vela é a escolha perfeita para quem busca um toque especial em seu espaço.",
+  "usosSugeridos": [
+    "para aromatizar ambientes",
+    "para criar uma atmosfera acolhedora",
+    "para decorar sua casa",
+    "para presentear alguém especial"
+  ],
+  "termosDeBusca": [
+    "vela aromática",
+    "vela de cera de soja",
+    "vela vanilla latte",
+    "vela aromatizante",
+    "decoração com vela",
+    "aroma de café"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Quanto tempo dura a vela?",
+      "resposta": "A vela queima por 30 horas."
+    },
+    {
+      "pergunta": "De que material é feita a vela?",
+      "resposta": "A vela é feita de cera de soja."
+    },
+    {
+      "pergunta": "Qual é o preço da vela?",
+      "resposta": "O preço da vela é R$ 79,90."
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "79.90",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

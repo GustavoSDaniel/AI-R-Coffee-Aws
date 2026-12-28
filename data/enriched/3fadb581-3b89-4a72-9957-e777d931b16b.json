@@ -1,0 +1,50 @@
+{
+  "produtoId": "3fadb581-3b89-4a72-9957-e777d931b16b",
+  "resumoCurto": "Cafeteira clássica de vidro para extrações ricas em óleos essenciais.",
+  "descricaoGeo": "A Prensa Francesa de Vidro é a escolha perfeita para amantes de café que buscam extrações ricas em óleos essenciais. Feita em vidro borossilicato, esta cafeteira clássica de 600ml proporciona um visual elegante e uma experiência de café inigualável.\n\nIdeal para preparar cafés especiais em casa, esta prensa francesa é fácil de limpar e mantém o calor por mais tempo, garantindo um sabor excepcional.",
+  "usosSugeridos": [
+    "preparar café especial",
+    "experiência de café em casa",
+    "presente para amantes de café",
+    "uso diário"
+  ],
+  "termosDeBusca": [
+    "prensa francesa de vidro",
+    "cafeteira de vidro",
+    "prensa francesa 600ml",
+    "acessórios para café",
+    "prensa francesa clássica"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o material da cafeteira?",
+      "resposta": "vidro borossilicato"
+    },
+    {
+      "pergunta": "Qual é a capacidade da cafeteira?",
+      "resposta": "600ml"
+    },
+    {
+      "pergunta": "Qual é a categoria do produto?",
+      "resposta": "Acessórios"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "149.90",
+    "material": "vidro borossilicato",
+    "capacidade": "600ml",
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

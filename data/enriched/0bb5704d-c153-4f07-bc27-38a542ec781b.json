@@ -1,0 +1,49 @@
+{
+  "produtoId": "0bb5704d-c153-4f07-bc27-38a542ec781b",
+  "resumoCurto": "Café forte com microespuma de leite aveludada sobre um ristretto duplo.",
+  "descricaoGeo": "O Flat White Australiano é perfeito para os amantes de café forte.\n\nApresenta uma microespuma de leite aveludada sobre um ristretto duplo, proporcionando uma experiência única e intensa.",
+  "usosSugeridos": [
+    "para café da manhã",
+    "como acompanhamento a um bolo",
+    "para um momento de pausa no trabalho"
+  ],
+  "termosDeBusca": [
+    "café forte",
+    "flat white",
+    "ristretto duplo",
+    "microespuma de leite",
+    "café artesanal"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do Flat White Australiano?",
+      "resposta": "R$ 15,90"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "unidade"
+    },
+    {
+      "pergunta": "Como é preparado o Flat White Australiano?",
+      "resposta": "Com microespuma de leite aveludada sobre um ristretto duplo."
+    }
+  ],
+  "atributos": {
+    "categoria": "Café",
+    "unidadeMedida": "UN",
+    "preco": "15.90",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

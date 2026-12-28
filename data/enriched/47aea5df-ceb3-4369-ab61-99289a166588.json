@@ -1,0 +1,49 @@
+{
+  "produtoId": "47aea5df-ceb3-4369-ab61-99289a166588",
+  "resumoCurto": "Adesivos fofos à prova d'água para decorar seu notebook ou garrafa térmica.",
+  "descricaoGeo": "Encontre a cartela com 15 adesivos fofos e à prova d'água, perfeitos para adicionar um toque personalizado ao seu notebook ou garrafa térmica.\n\nAdicione charme e diversão ao seu dia a dia com esses adesivos fofos que resistem à água.",
+  "usosSugeridos": [
+    "decorar notebook",
+    "decorar garrafa térmica",
+    "personalizar objetos"
+  ],
+  "termosDeBusca": [
+    "adesivos fofos",
+    "adesivos à prova d'água",
+    "decoração para notebook",
+    "decoração para garrafa térmica",
+    "adesivos personalizados"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do kit de adesivos fofos?",
+      "resposta": "R$ 15,00"
+    },
+    {
+      "pergunta": "Quantos adesivos vem no kit?",
+      "resposta": "15 adesivos"
+    },
+    {
+      "pergunta": "Os adesivos são à prova d'água?",
+      "resposta": "Sim, os adesivos são à prova d'água."
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "KIT",
+    "preco": "15.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

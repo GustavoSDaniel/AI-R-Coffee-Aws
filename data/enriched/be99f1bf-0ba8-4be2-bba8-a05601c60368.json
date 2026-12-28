@@ -1,0 +1,49 @@
+{
+  "produtoId": "be99f1bf-0ba8-4be2-bba8-a05601c60368",
+  "resumoCurto": "Chaveiro Mini Prensa Francesa: uma miniatura perfeita de cafeteira para te acompanhar nas chaves de casa.",
+  "descricaoGeo": "Este chaveiro mini prensa francesa é uma inspiração para os amantes do café.\n\nIdeal para quem gosta de levar o café em qualquer lugar, este chaveiro é uma miniatura da cafeteira tradicional, permitindo que você tenha sempre um toque de café consigo.",
+  "usosSugeridos": [
+    "presente para amantes de café",
+    "decoração",
+    "acessório para café"
+  ],
+  "termosDeBusca": [
+    "chaveiro prensa francesa",
+    "mini cafeteira chaveiro",
+    "presente café",
+    "decoração café",
+    "acessório café"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do chaveiro Mini Prensa Francesa?",
+      "resposta": "R$ 22,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual a categoria do produto?",
+      "resposta": "Lifestyle"
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "22.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

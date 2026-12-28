@@ -1,0 +1,49 @@
+{
+  "produtoId": "69ee394b-db02-4875-bd9c-382b7284b8f8",
+  "resumoCurto": "Kit com 100 filtros de papel naturais para um café sem gosto residual de papel.",
+  "descricaoGeo": "Experimente a qualidade dos nossos filtros de papel naturais não branqueados que garantem um café puro e sem gosto residual de papel. Perfeito para quem aprecia um café limpo e sem impurezas.\n\nSão 100 unidades em um kit, ideal para uso diário e para garantir sempre um café perfeito.",
+  "usosSugeridos": [
+    "para preparar café",
+    "para uso diário",
+    "para cafés especiais"
+  ],
+  "termosDeBusca": [
+    "filtros de papel",
+    "filtros naturais",
+    "kit filtros de papel",
+    "filtros café",
+    "acessórios para café"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do kit?",
+      "resposta": "R$ 35,00"
+    },
+    {
+      "pergunta": "Quantidade de filtros no kit?",
+      "resposta": "100 filtros"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do kit?",
+      "resposta": "KIT"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "KIT",
+    "preco": "35.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

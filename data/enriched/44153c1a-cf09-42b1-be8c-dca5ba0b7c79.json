@@ -1,0 +1,51 @@
+{
+  "produtoId": "44153c1a-cf09-42b1-be8c-dca5ba0b7c79",
+  "resumoCurto": "Café extraído a frio por 18 horas, refrescante e com notas intensas de chocolate amargo.",
+  "descricaoGeo": "Experimente o Cold Brew Artesanal, um café extraído a frio por 18 horas para um sabor refrescante e menos ácido.\n\nSua preparação lenta confere notas intensas de chocolate amargo, proporcionando uma experiência única e sofisticada.",
+  "usosSugeridos": [
+    "para café da manhã",
+    "para pausas no trabalho",
+    "como bebida diária",
+    "como presente"
+  ],
+  "termosDeBusca": [
+    "cold brew artesanal",
+    "café extraído a frio",
+    "café com chocolate amargo",
+    "cold brew",
+    "café artesanal",
+    "café premium"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do Cold Brew Artesanal?",
+      "resposta": "R$ 18,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Como é preparado o Cold Brew Artesanal?",
+      "resposta": "Café extraído a frio por 18 horas."
+    }
+  ],
+  "atributos": {
+    "categoria": "Café",
+    "unidadeMedida": "UN",
+    "preco": "18.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "produtoId": "4b65d988-c6ff-42e2-9712-87ac2d60201e",
+  "resumoCurto": "Filtro Hario V60 Vidro para extrações limpas e equilibradas.",
+  "descricaoGeo": "Experimente o famoso método japonês com ranhuras em espiral para extrações limpas e equilibradas.\n\nIdeal para amantes de café que buscam um preparo de alta qualidade.",
+  "usosSugeridos": [
+    "preparação de café",
+    "uso em cafeteiras",
+    "filtragem de café"
+  ],
+  "termosDeBusca": [
+    "Filtro Hario V60",
+    "filtro de vidro",
+    "acessórios para café",
+    "extração limpa",
+    "cafeteira"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do filtro Hario V60 Vidro?",
+      "resposta": "R$ 135,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do filtro Hario V60 Vidro?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Como usar o filtro Hario V60 Vidro?",
+      "resposta": "Ideal para preparação de café em cafeteiras."
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "135.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

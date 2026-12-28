@@ -1,0 +1,50 @@
+{
+  "produtoId": "6493ebb8-e5e2-46c1-b05b-103f6b54d2e2",
+  "resumoCurto": "Cappuccino de Avelã: equilíbrio perfeito entre café, leite vaporizado e espuma com xarope artesanal de avelã.",
+  "descricaoGeo": "Experimente o Cappuccino de Avelã, um café que combina o sabor do café com o leite vaporizado, muita espuma e um toque artesanal de xarope de avelã.\n\nIdeal para os amantes de café com um toque especial, este cappuccino é perfeito para um momento de relaxamento e prazer.",
+  "usosSugeridos": [
+    "para café da manhã",
+    "para um lanche",
+    "como bebida quente",
+    "para acompanhar um bolo"
+  ],
+  "termosDeBusca": [
+    "cappuccino",
+    "café com xarope de avelã",
+    "bebida quente",
+    "café artesanal",
+    "cappuccino gourmet"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do Cappuccino de Avelã?",
+      "resposta": "R$ 16,50"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Como é preparado o Cappuccino de Avelã?",
+      "resposta": "Com café, leite vaporizado, espuma e xarope de avelã artesanal."
+    }
+  ],
+  "atributos": {
+    "categoria": "Café",
+    "unidadeMedida": "UN",
+    "preco": "16.50",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

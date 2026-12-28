@@ -1,0 +1,50 @@
+{
+  "produtoId": "28682d05-831b-4079-94dd-57457e63a26c",
+  "resumoCurto": "Bebida quente clássica com café, whiskey irlandês e creme de leite.",
+  "descricaoGeo": "Experimente o Irish Coffee Clássico, uma bebida quente e revigorante que combina o sabor do café com o toque suave do whiskey irlandês, finalizado com uma coroa de creme de leite batido.\n\nPerfeito para momentos especiais, este drink é ideal para quem aprecia um toque de sofisticação em sua bebida.",
+  "usosSugeridos": [
+    "para um café da tarde especial",
+    "para um jantar romântico",
+    "como bebida quente no inverno"
+  ],
+  "termosDeBusca": [
+    "Irish Coffee",
+    "bebida quente",
+    "café com whiskey",
+    "whiskey irlandês",
+    "creme de leite",
+    "drink clássico"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do Irish Coffee Clássico?",
+      "resposta": "R$ 28,90"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Como é preparado o Irish Coffee Clássico?",
+      "resposta": "Combinando café, whiskey irlandês e uma coroa de creme de leite batido."
+    }
+  ],
+  "atributos": {
+    "categoria": "Café",
+    "unidadeMedida": "UN",
+    "preco": "28.90",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

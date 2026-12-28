@@ -1,0 +1,50 @@
+{
+  "produtoId": "0b39a095-df89-4f49-b258-30c7108850ec",
+  "resumoCurto": "Chaleira Inox com Bico de Ganso para controle total do fluxo de água.",
+  "descricaoGeo": "A Chaleira Bico de Ganso Inox oferece um controle total do fluxo de água, essencial para métodos coados manuais como V60 e Chemex.\n\nDesign moderno e durável, ideal para amantes do café.",
+  "usosSugeridos": [
+    "para métodos coados manuais",
+    "para V60 e Chemex",
+    "para controle preciso do fluxo de água"
+  ],
+  "termosDeBusca": [
+    "chaleira bico de ganso",
+    "chaleira inox",
+    "acessórios para café",
+    "chaleira fluxo controlado",
+    "chaleira V60",
+    "chaleira Chemex"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço da chaleira Bico de Ganso Inox?",
+      "resposta": "R$ 220,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual a categoria do produto?",
+      "resposta": "Acessórios"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "220.00",
+    "material": "inox",
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "produtoId": "27c4d899-becb-4546-af0b-8953f3d68134",
+  "resumoCurto": "Tamper de madeira nobre para porta-filtro com base em inox flat e cabo ergonômico.",
+  "descricaoGeo": "O Tamper 58mm Madeira Nobre é ideal para quem busca precisão ao apertar o pó no porta-filtro.\n\nCom sua base em inox flat e cabo ergonômico, proporciona um ajuste perfeito e um uso confortável.",
+  "usosSugeridos": [
+    "para compactar pó no porta-filtro",
+    "para uso em máquinas de café",
+    "acessório essencial para baristas"
+  ],
+  "termosDeBusca": [
+    "tamper madeira nobre",
+    "tamper porta-filtro",
+    "acessório café",
+    "tamper inox",
+    "ergonomico tamper"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do Tamper 58mm Madeira Nobre?",
+      "resposta": "R$ 160,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual o material do tampão?",
+      "resposta": "Madeira nobre"
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "160.00",
+    "material": "Madeira nobre",
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:26:49.294Z"
+  }
+}

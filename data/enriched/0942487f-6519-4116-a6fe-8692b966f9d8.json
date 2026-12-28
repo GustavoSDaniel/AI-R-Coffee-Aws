@@ -1,0 +1,50 @@
+{
+  "produtoId": "0942487f-6519-4116-a6fe-8692b966f9d8",
+  "resumoCurto": "Pelúcia Grão de Café Kawaii de 20cm, superfofo com olhinhos e bochechas rosadas.",
+  "descricaoGeo": "Encontre a fofura que você precisa com a Pelúcia Grão de Café Kawaii!\n\nIdeal para decoração ou como um presente super fofo para os amantes de café, essa pelúcia tem 20cm de tamanho e detalhes encantadores como olhinhos e bochechas rosadas.",
+  "usosSugeridos": [
+    "decoração",
+    "presente",
+    "colecionador",
+    "amante de café"
+  ],
+  "termosDeBusca": [
+    "pelúcia café",
+    "grão de café fofo",
+    "pelúcia kawaii",
+    "decoração café",
+    "presente café"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o tamanho da pelúcia?",
+      "resposta": "A pelúcia tem 20cm de tamanho."
+    },
+    {
+      "pergunta": "Qual a categoria do produto?",
+      "resposta": "A categoria é Lifestyle."
+    },
+    {
+      "pergunta": "Qual o preço da pelúcia?",
+      "resposta": "O preço é R$ 65,00."
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "65.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "produtoId": "551380e0-38c8-4f4e-86b9-079d734ba0cb",
+  "resumoCurto": "Pin de metal com design de Latte Art para personalizar seu estilo.",
+  "descricaoGeo": "O Pin de Metal Latte Art é um broche esmaltado perfeito para adicionar um toque personalizado às suas mochilas, jaquetas e avental de barista.\n\nCom seu design elegante, este broche é ideal para quem ama o estilo de vida do barista e deseja expressar sua paixão por café de uma forma única.",
+  "usosSugeridos": [
+    "personalizar mochilas",
+    "decorar jaquetas",
+    "enfeitar aventais de barista"
+  ],
+  "termosDeBusca": [
+    "pin de metal",
+    "broches esmaltados",
+    "acessorios de barista",
+    "decoracao de mochila",
+    "jaqueta personalizada",
+    "avental de barista"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual o preço do Pin de Metal Latte Art?",
+      "resposta": "R$ 25,00"
+    },
+    {
+      "pergunta": "Qual a unidade de medida do produto?",
+      "resposta": "UN"
+    },
+    {
+      "pergunta": "Qual a categoria do produto?",
+      "resposta": "Lifestyle"
+    }
+  ],
+  "atributos": {
+    "categoria": "Lifestyle",
+    "unidadeMedida": "UN",
+    "preco": "25.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

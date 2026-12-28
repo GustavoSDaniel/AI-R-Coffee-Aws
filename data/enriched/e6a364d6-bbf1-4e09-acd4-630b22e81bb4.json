@@ -1,0 +1,50 @@
+{
+  "produtoId": "e6a364d6-bbf1-4e09-acd4-630b22e81bb4",
+  "resumoCurto": "Balança Digital com Timer para garantir a receita perfeita em cada xícara.",
+  "descricaoGeo": "A Balança Digital com Timer oferece precisão de 0.1g e um cronômetro integrado para garantir a receita perfeita em cada xícara.\n\nIdeal para cafés e cozinhas, esta balança é essencial para quem busca a perfeição em cada medida.",
+  "usosSugeridos": [
+    "para medir café",
+    "para medir ingredientes",
+    "para cozinhar",
+    "para preparo de bebidas"
+  ],
+  "termosDeBusca": [
+    "balança digital",
+    "balança com timer",
+    "balança para café",
+    "balança de cozinha",
+    "balança de precisão"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual a precisão da balança?",
+      "resposta": "A balança tem precisão de 0.1g."
+    },
+    {
+      "pergunta": "Qual a unidade de medida da balança?",
+      "resposta": "A unidade de medida é UN."
+    },
+    {
+      "pergunta": "Possui timer integrado?",
+      "resposta": "Sim, possui um cronômetro integrado."
+    }
+  ],
+  "atributos": {
+    "categoria": "Acessórios",
+    "unidadeMedida": "UN",
+    "preco": "115.00",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}

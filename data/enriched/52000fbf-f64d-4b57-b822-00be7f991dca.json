@@ -1,0 +1,50 @@
+{
+  "produtoId": "52000fbf-f64d-4b57-b822-00be7f991dca",
+  "resumoCurto": "Matcha Latte: uma alternativa zen com chá verde em pó japonês diluído em leite vaporizado.",
+  "descricaoGeo": "Experimente a tranquilidade do Matcha Latte, uma deliciosa mistura de chá verde em pó japonês (Matcha) com leite vaporizado. Este café é doce e herbáceo, proporcionando uma experiência única e relaxante.\n\nIdeal para os amantes de chás e cafés especiais, o Matcha Latte é perfeito para um momento de calma e prazer.",
+  "usosSugeridos": [
+    "para relaxar",
+    "como café da manhã",
+    "para um lanche",
+    "como bebida especial"
+  ],
+  "termosDeBusca": [
+    "matcha latte",
+    "chá verde em pó",
+    "latte japonês",
+    "café alternativo",
+    "bebida zen"
+  ],
+  "perguntasFrequentes": [
+    {
+      "pergunta": "Qual é o preço do Matcha Latte?",
+      "resposta": "O preço do Matcha Latte é R$ 18,50."
+    },
+    {
+      "pergunta": "Qual é a unidade de medida do Matcha Latte?",
+      "resposta": "A unidade de medida do Matcha Latte é 'UN'."
+    },
+    {
+      "pergunta": "Como é preparado o Matcha Latte?",
+      "resposta": "O Matcha Latte é preparado com chá verde em pó japonês diluído em leite vaporizado."
+    }
+  ],
+  "atributos": {
+    "categoria": "Café",
+    "unidadeMedida": "UN",
+    "preco": "18.50",
+    "material": null,
+    "capacidade": null,
+    "origem": null,
+    "peso": null,
+    "notasSensoriais": null,
+    "certificacao": null,
+    "alergenos": null
+  },
+  "metadados": {
+    "geradoPorIA": true,
+    "modeloId": "amazon.nova-micro-v1:0",
+    "promptVersion": "1.0.0",
+    "geradoEm": "2026-12-24T17:19:20.990Z"
+  }
+}
