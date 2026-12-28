@@ -1,0 +1,39 @@
+{
+  "name": "ai-r-coffee-enrichment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ferramenta de enriquecimento do catálogo (Desafio 2) via Amazon Bedrock, com grounding check.",
+  "scripts": {
+    "enrich:dry": "tsx enrichment/src/cli.ts --dry",
+    "enrich:apply": "tsx enrichment/src/cli.ts --apply",
+    "geo:build": "tsx geo/src/build.ts",
+    "geo:validate": "tsx geo/src/validate.ts",
+    "embed:catalog": "tsx search/src/cli.ts",
+    "search:smoke": "tsx search/src/smoke.ts",
+    "rag:catalog": "tsx rag/src/catalog.ts",
+    "rag:pii-check": "tsx rag/src/pii-check.ts",
+    "rag:sync": "tsx rag/src/sync.ts",
+    "rag:smoke": "tsx rag/src/smoke.ts",
+    "chat:smoke": "tsx chat/src/smoke.ts",
+    "eval:search": "tsx eval/src/search.ts",
+    "eval:rag": "tsx eval/src/rag.ts",
+    "eval:enrich": "tsx eval/src/enrich.ts",
+    "eval:geo": "tsx eval/src/geo.ts",
+    "test": "tsx --test enrichment/test/schema.test.ts enrichment/test/grounding.test.ts enrichment/test/idempotency.test.ts geo/test/slug.test.ts geo/test/escape.test.ts geo/test/build.test.ts geo/test/validate.test.ts search/test/vector.test.ts search/test/rrf.test.ts search/test/keyword.test.ts search/test/validate.test.ts search/test/lru.test.ts search/test/timeout.test.ts search/test/hybrid.test.ts search/test/text.test.ts search/test/index.test.ts search/test/search.test.ts search/test/lambda.test.ts rag/test/pii-check.test.ts rag/test/catalog.test.ts chat/test/agent.test.ts chat/test/parse.test.ts chat/test/validate.test.ts chat/test/prompt.test.ts chat/test/tools.test.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-agent": "^3.1197.0",
+    "@aws-sdk/client-bedrock-agent-runtime": "^3.1197.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.700.0",
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
