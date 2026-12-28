@@ -1,0 +1,44 @@
+# AI/R Coffee
+
+> Café, acessórios e brindes — e-commerce headless publicado na AWS. Catálogo com 25 produtos em 3 categorias.
+
+## Categorias
+- [Café](https://d2mk8vsha3k8r9.cloudfront.net/categoria/cafe.html)
+- [Acessórios](https://d2mk8vsha3k8r9.cloudfront.net/categoria/acessorios.html)
+- [Lifestyle](https://d2mk8vsha3k8r9.cloudfront.net/categoria/lifestyle.html)
+
+## Produtos
+- [Cappuccino de Avelã](https://d2mk8vsha3k8r9.cloudfront.net/produto/cappuccino-de-avela.html) — R$ 16,50 (Café)
+- [Flat White Australiano](https://d2mk8vsha3k8r9.cloudfront.net/produto/flat-white-australiano.html) — R$ 15,90 (Café)
+- [Cold Brew Artesanal](https://d2mk8vsha3k8r9.cloudfront.net/produto/cold-brew-artesanal.html) — R$ 18,00 (Café)
+- [Mocha Chocolate Belga](https://d2mk8vsha3k8r9.cloudfront.net/produto/mocha-chocolate-belga.html) — R$ 19,90 (Café)
+- [Irish Coffee Clássico](https://d2mk8vsha3k8r9.cloudfront.net/produto/irish-coffee-classico.html) — R$ 28,90 (Café)
+- [Matcha Latte](https://d2mk8vsha3k8r9.cloudfront.net/produto/matcha-latte.html) — R$ 18,50 (Café)
+- [Prensa Francesa de Vidro](https://d2mk8vsha3k8r9.cloudfront.net/produto/prensa-francesa-de-vidro.html) — R$ 149,90 (Acessórios)
+- [Chaleira Bico de Ganso Inox](https://d2mk8vsha3k8r9.cloudfront.net/produto/chaleira-bico-de-ganso-inox.html) — R$ 220,00 (Acessórios)
+- [Moedor Manual de Cerâmica](https://d2mk8vsha3k8r9.cloudfront.net/produto/moedor-manual-de-ceramica.html) — R$ 189,90 (Acessórios)
+- [Balança Digital com Timer](https://d2mk8vsha3k8r9.cloudfront.net/produto/balanca-digital-com-timer.html) — R$ 115,00 (Acessórios)
+- [Copo Térmico Parede Dupla](https://d2mk8vsha3k8r9.cloudfront.net/produto/copo-termico-parede-dupla.html) — R$ 85,00 (Acessórios)
+- [Filtro Hario V60 Vidro](https://d2mk8vsha3k8r9.cloudfront.net/produto/filtro-hario-v60-vidro.html) — R$ 135,00 (Acessórios)
+- [Tamper 58mm Madeira Nobre](https://d2mk8vsha3k8r9.cloudfront.net/produto/tamper-58mm-madeira-nobre.html) — R$ 160,00 (Acessórios)
+- [Jarra Leiteira Pitcher](https://d2mk8vsha3k8r9.cloudfront.net/produto/jarra-leiteira-pitcher.html) — R$ 75,00 (Acessórios)
+- [Aeropress Original](https://d2mk8vsha3k8r9.cloudfront.net/produto/aeropress-original.html) — R$ 320,00 (Acessórios)
+- [Kit Filtros de Papel (100un)](https://d2mk8vsha3k8r9.cloudfront.net/produto/kit-filtros-de-papel-100un.html) — R$ 35,00 (Acessórios)
+- [Pelúcia Grão de Café Kawaii](https://d2mk8vsha3k8r9.cloudfront.net/produto/pelucia-grao-de-cafe-kawaii.html) — R$ 65,00 (Lifestyle)
+- [Caneca Capivara Barista](https://d2mk8vsha3k8r9.cloudfront.net/produto/caneca-capivara-barista.html) — R$ 55,00 (Lifestyle)
+- [Pin de Metal Latte Art](https://d2mk8vsha3k8r9.cloudfront.net/produto/pin-de-metal-latte-art.html) — R$ 25,00 (Lifestyle)
+- [Ecobag Powered by Coffee](https://d2mk8vsha3k8r9.cloudfront.net/produto/ecobag-powered-by-coffee.html) — R$ 45,00 (Lifestyle)
+- [Colherzinha Pata de Gato](https://d2mk8vsha3k8r9.cloudfront.net/produto/colherzinha-pata-de-gato.html) — R$ 18,90 (Lifestyle)
+- [Chaveiro Mini Prensa Francesa](https://d2mk8vsha3k8r9.cloudfront.net/produto/chaveiro-mini-prensa-francesa.html) — R$ 22,00 (Lifestyle)
+- [Vela Aromática Vanilla Latte](https://d2mk8vsha3k8r9.cloudfront.net/produto/vela-aromatica-vanilla-latte.html) — R$ 79,90 (Lifestyle)
+- [Adesivos Fofos de Cafeteria](https://d2mk8vsha3k8r9.cloudfront.net/produto/adesivos-fofos-de-cafeteria.html) — R$ 15,00 (Lifestyle)
+- [Garrafa Térmica Gatinho 300ml](https://d2mk8vsha3k8r9.cloudfront.net/produto/garrafa-termica-gatinho-300ml.html) — R$ 89,90 (Lifestyle)
+
+## Catálogo
+- [catalog.json](https://d2mk8vsha3k8r9.cloudfront.net/catalog.json) — catálogo completo em JSON (id, nome, descrição, preço, moeda, disponibilidade, URL, imagem e atributos).
+
+## FAQ
+As perguntas frequentes de cada produto estão embutidas na própria página de produto (estruturadas como `FAQPage`). Por exemplo:
+- [Cappuccino de Avelã — perguntas frequentes](https://d2mk8vsha3k8r9.cloudfront.net/produto/cappuccino-de-avela.html)
+- [Flat White Australiano — perguntas frequentes](https://d2mk8vsha3k8r9.cloudfront.net/produto/flat-white-australiano.html)
+- [Cold Brew Artesanal — perguntas frequentes](https://d2mk8vsha3k8r9.cloudfront.net/produto/cold-brew-artesanal.html)
