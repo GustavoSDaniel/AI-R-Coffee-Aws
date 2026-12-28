@@ -410,21 +410,7 @@ Os usuários do Cognito são removidos junto com o User Pool (`DESTROY`); fronte
 
 ---
 
-## 14. Limitações conhecidas
-
-- **SES em sandbox**: e-mails só chegam a destinatários verificados até liberar produção (falha vai à DLQ, sem afetar o pedido).
-- **Cold start da API** (Spring Boot em container): init frio alto; otimizações de lazy-init/sem-rede/singletons aplicadas, mas sem provisioned concurrency.
-- **Sem reembolso automático**: estoque insuficiente *após* o pagamento (caso extremo) exige reembolso manual no Stripe.
-- **Região única** (`us-east-1`): sem multi-região/DR.
-- **Sem AWS WAF**: a proteção de borda é o throttling do API Gateway.
-- **Guardrail de PII do Bedrock desligado** (D6): prompt + base RAG cobrem o essencial; ligar requer criar o guardrail e passar `guardrailId`/`guardrailVersion`.
-- **Retrato estático do catálogo**: GEO e `catalogo-e-categorias.md` (KB) não se atualizam sozinhos — re-rodar `geo:build`/`rag:catalog`+`rag:sync` quando o catálogo mudar (regeneração via DynamoDB Streams é trabalho futuro).
-- **Chat não-streaming** e histórico do widget **em memória** (some ao recarregar), coerente com o servidor sem estado.
-- **Reconciliação de `PENDING`**: pedidos `PENDING` expiram via TTL (24h) + `checkout.session.expired`; não há job periódico de conciliação com o Stripe.
-
----
-
-## 15. Decisões e alternativas descartadas
+## 14. Decisões e alternativas descartadas
 
 Fonte: `docs/desafio2/PLANO.md` (decisões D1–D6).
 
@@ -439,7 +425,7 @@ Fonte: `docs/desafio2/PLANO.md` (decisões D1–D6).
 
 ---
 
-## 16. Tecnologias
+## 15. Tecnologias
 
 | Área | Stack |
 |---|---|
