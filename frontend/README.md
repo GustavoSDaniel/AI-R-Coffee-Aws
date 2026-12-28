@@ -178,3 +178,18 @@ Para rodar apenas a vitrine (sem backend), basta o `products.json` — o fallbac
 ## 7. Deploy
 
 O front-end é um site estático, hospedado na **AWS** via **S3 + CloudFront** (CDN). O `config.js` é gerado no deploy pelo CDK (`ApiStack`), injetando a URL da API e os parâmetros do Cognito. Os arquivos (HTML, CSS, JS e imagens) são servidos das bordas do CloudFront, próximos do usuário — exatamente o papel que uma CDN cumpre na arquitetura headless.
+
+---
+
+## 8. Páginas GEO (catálogo achável por agentes de IA)
+
+Além da vitrine dinâmica (SPA), a loja publica **páginas estáticas geradas** para SEO e para
+agentes de IA: `produto/<slug>.html` (uma por produto), `categoria/<slug>.html`, `sitemap.xml`,
+`robots.txt`, `llms.txt` e `catalog.json`. Os **links dos cards** da vitrine apontam para a página
+estática correspondente (`produto/<slug>.html`, via `Utils.slugify`); o botão de adicionar ao
+carrinho continua no fluxo dinâmico da SPA, e a página estática tem o botão "Comprar na loja" que
+leva de volta ao produto (`#/produto/<id>`).
+
+> Essas páginas são um **retrato do catálogo**. Quando preço ou estoque mudarem, é preciso
+> reexecutar `npm run geo:build` (na raiz) e reimplantar. Detalhes do gerador, validador
+> (`geo:validate`) e da limitação em [`docs/desafio2/GEO.md`](../docs/desafio2/GEO.md).

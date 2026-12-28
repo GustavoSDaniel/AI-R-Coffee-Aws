@@ -49,10 +49,10 @@
         <button class="btn btn--sm" onclick="document.getElementById('meuVideo').playbackRate = 2">2x</button>
       </div>
       <div class="diagram-container">
-        <h2 style="font-family: var(--font-display); color: var(--heading); margin-bottom: 16px;">Arquitetura AWS (serverless + eventos)</h2>
-        <p style="color: var(--ink-soft); margin-bottom: 16px;">Fluxo da loja na AWS: catálogo no S3/CloudFront, API via Lambda + API Gateway, checkout orientado a eventos (SNS → SQS → Lambda) e pagamento com Stripe.</p>
+        <h2 style="font-family: var(--font-display); color: var(--heading); margin-bottom: 16px;">Arquitetura AWS (serverless + eventos + IA)</h2>
+        <p style="color: var(--ink-soft); margin-bottom: 16px;">Fluxo da loja na AWS: catálogo no S3/CloudFront, API via Lambda + API Gateway, checkout orientado a eventos (SNS → SQS → Lambda) e pagamento com Stripe — com a camada de IA sobre Amazon Bedrock (busca semântica híbrida, chatbot RAG com tool use, enriquecimento de catálogo e GEO).</p>
 
-        <img src="assets/img/arquitetura-aws.svg" alt="Diagrama da arquitetura AWS serverless com CloudFront, S3, API Gateway, Lambda, DynamoDB, Cognito, SNS, SQS, SES e Stripe" />
+        <img src="assets/img/arquitetura-aws.svg" alt="Diagrama da arquitetura AWS serverless com CloudFront, S3, API Gateway, Lambda, DynamoDB, Cognito, SNS, SQS, SES, Stripe e a camada de IA sobre Amazon Bedrock (Knowledge Base S3 Vectors, busca semântica e chatbot RAG)" />
       </div>
     </div>
   </main>

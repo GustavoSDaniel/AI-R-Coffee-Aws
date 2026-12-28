@@ -5,12 +5,15 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as lambdaNodejs from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as apigwv2 from 'aws-cdk-lib/aws-apigatewayv2';
 import { AccessLogFormat } from 'aws-cdk-lib/aws-apigateway';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+import * as cw_actions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
 import * as cr from 'aws-cdk-lib/custom-resources';
@@ -25,6 +28,21 @@ export interface ApiStackProps extends cdk.StackProps {
     cognitoDomain: string;
     table: dynamodb.ITableV2;
     ordersTopic: sns.ITopic;
+    /** Tópico de alertas (do EventsStack) para o alarme de erros da busca. */
+    alertsTopic: sns.ITopic;
+    /** Modelo de embeddings (BEDROCK.md §2 / decisão D5). Vem do contexto CDK. */
+    embeddingModelId?: string;
+    /** Dimensão do vetor (Titan V2: 256/512/1024). Default 1024 — ver config.ts. */
+    embeddingDimensions?: number;
+    /** Modelo de chat do assistente (BEDROCK.md §2 / decisão D5). Default Nova Micro. */
+    chatModelId?: string;
+    /** ID da Knowledge Base (do RagStack) para a ferramenta `buscar_faq`. */
+    knowledgeBaseId?: string;
+    /** ARN da Knowledge Base (do RagStack) para a IAM `bedrock:Retrieve`. */
+    knowledgeBaseArn?: string;
+    /** Guardrail opcional (decisão D6) — aplicado só se id+version forem informados. */
+    guardrailId?: string;
+    guardrailVersion?: string;
 }
 
 /**
@@ -108,6 +126,161 @@ export class ApiStack extends cdk.Stack {
             resources: [`arn:aws:kms:${this.region}:${this.account}:alias/aws/ssm`],
         }));
 
+        // ── Busca semântica (Desafio 2) ─────────────────────────────────────
+        // Lambda TypeScript (decisão D3) que serve `GET /api/v1/search`. Carrega
+        // o índice do bucket privado e combina cosseno (Bedrock Titan V2) com
+        // palavras-chave via RRF (decisão D4: S3 + cosseno em memória, sem
+        // OpenSearch).
+        const embeddingModelId =
+            props.embeddingModelId ?? 'amazon.titan-embed-text-v2:0';
+        const embeddingDimensions = props.embeddingDimensions ?? 1024;
+
+        const searchIndexBucket = new s3.Bucket(this, 'SearchIndexBucket', {
+            // Bucket privado: só a Lambda de busca (e o CLI de embed) leem.
+            blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+            encryption: s3.BucketEncryption.S3_MANAGED,
+            enforceSSL: true,
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+            autoDeleteObjects: true,
+        });
+
+        const searchFn = new lambdaNodejs.NodejsFunction(this, 'SearchFunction', {
+            description: 'Busca semântica híbrida (Bedrock Titan embeddings + palavras-chave)',
+            entry: path.join(__dirname, '../../search/src/lambda.ts'),
+            // O código-fonte vive na raiz do repositório (fora do pacote `infra`),
+            // onde também estão as dependências @aws-sdk do bundle.
+            projectRoot: path.join(__dirname, '../..'),
+            handler: 'handler',
+            runtime: lambda.Runtime.NODEJS_22_X,
+            architecture: lambda.Architecture.ARM_64,
+            memorySize: 512,
+            timeout: cdk.Duration.seconds(10),
+            logGroup: new logs.LogGroup(this, 'SearchLogGroup', {
+                logGroupName: '/aws/lambda/ai-r-coffee-search',
+                retention: logs.RetentionDays.TWO_WEEKS,
+                removalPolicy: cdk.RemovalPolicy.DESTROY,
+            }),
+            environment: {
+                SEARCH_INDEX_BUCKET: searchIndexBucket.bucketName,
+                SEARCH_INDEX_KEY: 'embeddings.v1.json',
+                EMBEDDING_MODEL_ID: embeddingModelId,
+                EMBEDDING_DIMENSIONS: String(embeddingDimensions),
+                MIN_RELEVANCE_COSINE: '0.16',
+                SEMANTIC_RANK_THRESHOLD: '0.25',
+                EMBED_TIMEOUT_MS: '2000',
+                SEARCH_CACHE_SIZE: '100',
+                RRF_K: '60',
+            },
+        });
+
+        // least-privilege: leitura do índice + InvokeModel só no modelo configurado.
+        searchIndexBucket.grantRead(searchFn);
+        searchFn.addToRolePolicy(new iam.PolicyStatement({
+            actions: ['bedrock:InvokeModel'],
+            resources: [
+                `arn:aws:bedrock:${this.region}::foundation-model/${embeddingModelId}`,
+            ],
+        }));
+
+        // Alarme de erros da busca (≥1 erro/min → tópico de alertas).
+        new cloudwatch.Alarm(this, 'SearchErrorAlarm', {
+            alarmName: 'ai-r-coffee-search-errors',
+            metric: searchFn.metricErrors({
+                period: cdk.Duration.minutes(1),
+                statistic: 'Sum',
+            }),
+            threshold: 1,
+            evaluationPeriods: 1,
+            comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        }).addAlarmAction(new cw_actions.SnsAction(props.alertsTopic));
+
+        new cdk.CfnOutput(this, 'SearchIndexBucketName', {
+            value: searchIndexBucket.bucketName,
+        });
+
+        // ── Assistente de chat (Desafio 2) ─────────────────────────────────
+        // Lambda TypeScript que serve `POST /api/v1/chat`. Usa o Bedrock
+        // `Converse` com tool use: `buscar_faq` (Retrieve na KB) e
+        // `buscar_produtos` (reaproveita o SearchEngine do P4, sem duplicar).
+        // O prompt do sistema vem de `prompts/agente-sistema.md`, embutido no
+        // bundle via loader de texto (`.md` → `text`).
+        const chatModelId = props.chatModelId ?? 'amazon.nova-micro-v1:0';
+        const guardrailConfigured = Boolean(props.guardrailId && props.guardrailVersion);
+
+        const chatFn = new lambdaNodejs.NodejsFunction(this, 'ChatFunction', {
+            description: 'Assistente de chat da loja (Bedrock Converse + tool use)',
+            entry: path.join(__dirname, '../../chat/src/lambda.ts'),
+            projectRoot: path.join(__dirname, '../..'),
+            handler: 'handler',
+            runtime: lambda.Runtime.NODEJS_22_X,
+            architecture: lambda.Architecture.ARM_64,
+            memorySize: 512,
+            timeout: cdk.Duration.seconds(28), // abaixo do teto de 29 s do HTTP API
+            bundling: {
+                loader: { '.md': 'text' },
+            },
+            logGroup: new logs.LogGroup(this, 'ChatLogGroup', {
+                logGroupName: '/aws/lambda/ai-r-coffee-chat',
+                retention: logs.RetentionDays.TWO_WEEKS,
+                removalPolicy: cdk.RemovalPolicy.DESTROY,
+            }),
+            environment: {
+                CHAT_MODEL_ID: chatModelId,
+                RAG_KB_ID: props.knowledgeBaseId ?? '',
+                SEARCH_INDEX_BUCKET: searchIndexBucket.bucketName,
+                SEARCH_INDEX_KEY: 'embeddings.v1.json',
+                EMBEDDING_MODEL_ID: embeddingModelId,
+                EMBEDDING_DIMENSIONS: String(embeddingDimensions),
+                MIN_RELEVANCE_COSINE: '0.16',
+                SEMANTIC_RANK_THRESHOLD: '0.25',
+                EMBED_TIMEOUT_MS: '2000',
+                RRF_K: '60',
+                FAQ_MIN_SCORE: '0.5',
+                CHAT_ENABLED: 'true',
+                GUARDRAIL_ID: props.guardrailId ?? '',
+                GUARDRAIL_VERSION: props.guardrailVersion ?? '',
+            },
+        });
+
+        // least-privilege: índice de busca + InvokeModel (chat + embeddings) +
+        // Retrieve na KB. Guardrail (ApplyGuardrail) só se configurado.
+        searchIndexBucket.grantRead(chatFn);
+        chatFn.addToRolePolicy(new iam.PolicyStatement({
+            actions: ['bedrock:InvokeModel'],
+            resources: [
+                `arn:aws:bedrock:${this.region}::foundation-model/${chatModelId}`,
+                `arn:aws:bedrock:${this.region}::foundation-model/${embeddingModelId}`,
+            ],
+        }));
+        if (props.knowledgeBaseArn) {
+            chatFn.addToRolePolicy(new iam.PolicyStatement({
+                actions: ['bedrock:Retrieve'],
+                resources: [props.knowledgeBaseArn],
+            }));
+        }
+        if (guardrailConfigured) {
+            chatFn.addToRolePolicy(new iam.PolicyStatement({
+                actions: ['bedrock:ApplyGuardrail'],
+                resources: [
+                    `arn:aws:bedrock:${this.region}:${this.account}:guardrail/${props.guardrailId}`,
+                ],
+            }));
+        }
+
+        // Alarme de erros do chat (≥1 erro/min → tópico de alertas).
+        new cloudwatch.Alarm(this, 'ChatErrorAlarm', {
+            alarmName: 'ai-r-coffee-chat-errors',
+            metric: chatFn.metricErrors({
+                period: cdk.Duration.minutes(1),
+                statistic: 'Sum',
+            }),
+            threshold: 1,
+            evaluationPeriods: 1,
+            comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        }).addAlarmAction(new cw_actions.SnsAction(props.alertsTopic));
+
         const integration = new HttpLambdaIntegration('ApiIntegration', fn);
 
         // Log de acesso do API Gateway: log group explícito, retenção 14 dias.
@@ -159,6 +332,16 @@ export class ApiStack extends cdk.Stack {
             methods: [apigwv2.HttpMethod.GET],
             integration,
         });
+        const searchRoutes = httpApi.addRoutes({
+            path: '/api/v1/search',
+            methods: [apigwv2.HttpMethod.GET],
+            integration: new HttpLambdaIntegration('SearchIntegration', searchFn),
+        });
+        const chatRoutes = httpApi.addRoutes({
+            path: '/api/v1/chat',
+            methods: [apigwv2.HttpMethod.POST],
+            integration: new HttpLambdaIntegration('ChatIntegration', chatFn),
+        });
 
         // Stage $default com throttle padrão (20 req/s, burst 40) + access log.
         // O webhook /webhook/stripe NÃO tem RouteSettings específico: herda o
@@ -192,12 +375,22 @@ export class ApiStack extends cdk.Stack {
                 ThrottlingBurstLimit: 10,
                 ThrottlingRateLimit: 5,
             },
+            'GET /api/v1/search': {
+                ThrottlingBurstLimit: 10,
+                ThrottlingRateLimit: 5,
+            },
+            // Assistente de chat: mais restrito (2 req/s, burst 5) — cada
+            // chamada custa inferência no Bedrock (Converse + tool use).
+            'POST /api/v1/chat': {
+                ThrottlingBurstLimit: 5,
+                ThrottlingRateLimit: 2,
+            },
         };
         // Dependência explícita: o Stage (com RouteSettings) precisa esperar as
         // rotas serem criadas. Sem isso, o CloudFormation tenta aplicar as
         // settings antes de a rota existir (rotas novas neste update) e falha
         // com "Unable to find Route by key ...".
-        for (const route of [...checkoutRoutes, ...orderRoutes]) {
+        for (const route of [...checkoutRoutes, ...orderRoutes, ...searchRoutes, ...chatRoutes]) {
             cfnStage.addDependency(route.node.defaultChild as cdk.CfnResource);
         }
 

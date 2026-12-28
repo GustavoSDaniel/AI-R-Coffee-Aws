@@ -45,6 +45,14 @@ window.Utils = (() => {
       .replace(/[̀-ͯ]/g, '');
   }
 
+  // Slug de produto — deve ser IDÊNTICO ao gerador GEO (`geo/src/slug.ts`),
+  // para que o link do card bata com a página estática `produto/<slug>.html`.
+  function slugify(value) {
+    return normalize(value)
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
   function debounce(fn, ms = 250) {
     let timer;
     return function (...args) {
@@ -111,5 +119,5 @@ window.Utils = (() => {
     }, 3200);
   }
 
-  return { fmtBRL, unitLabel, escapeHtml, normalize, debounce, placeholderImage, toast, uuid };
+  return { fmtBRL, unitLabel, escapeHtml, normalize, slugify, debounce, placeholderImage, toast, uuid };
 })();

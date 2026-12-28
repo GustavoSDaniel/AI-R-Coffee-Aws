@@ -11,7 +11,11 @@
     searchTerm: '',
     sortBy: 'name-asc',
     page: 0,
-    pageSize: window.CONFIG.pageSize || 12
+    pageSize: window.CONFIG.pageSize || 12,
+    // Busca semântica (Desafio 2): status + ordem devolvida pela Lambda `search`.
+    semanticStatus: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
+    semanticOrder: [], // ids ordenados por relevância (sem dados — vem do catálogo local)
+    semanticTerm: '' // termo normalizado ao qual `semanticOrder` se refere
   });
 
   // helpers
@@ -146,8 +150,10 @@
             </svg>
             <input class="search-input" id="search-input" type="search" placeholder="Buscar por nome…"
               value="${Utils.escapeHtml(App.searchTerm)}" autocomplete="off" />
+            <span class="search-badge" id="search-badge" hidden>busca inteligente</span>
             <div class="suggest" id="suggest" hidden></div>
           </div>
+          <div class="search-status" id="search-status" role="status" aria-live="polite"></div>
 
           <div class="sort-row">
             <label class="sort-label" for="sort-select">Ordenar</label>
@@ -167,6 +173,12 @@
     const sortSelect = app.querySelector('#sort-select');
     sortSelect.value = App.sortBy;
 
+    // Debounce de 300ms da busca semântica (a Lambda é chamada só após o usuário
+    // parar de digitar; o filtro local reage a cada tecla, sem espera).
+    const runSemanticSearchDebounced = Utils.debounce((term) => {
+      runSemanticSearch(app, catId, term);
+    }, 300);
+
     app.querySelector('#hero-cta').addEventListener('click', () => {
       const target = document.getElementById('catalogo');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -175,8 +187,21 @@
     searchInput.addEventListener('input', (e) => {
       App.searchTerm = e.target.value;
       App.page = 0;
+      const q = e.target.value.trim();
+
+      // Consulta curta demais: volta ao filtro local e limpa o estado semântico.
+      if (q.length < 2) {
+        resetSemantic(app);
+        renderGrid(app, catId);
+        handleSuggest(e.target.value, app);
+        return;
+      }
+
+      // Renderiza o filtro local imediatamente (fallback responsivo) e dispara a
+      // busca semântica com debounce de 300ms.
       renderGrid(app, catId);
       handleSuggest(e.target.value, app);
+      runSemanticSearchDebounced(e.target.value);
     });
 
     searchInput.addEventListener('blur', () => {
@@ -257,8 +282,24 @@
     let list = App.products.slice();
     if (catId) list = list.filter((p) => p.categoryId === catId);
     const term = Utils.normalize(App.searchTerm);
-    if (term) list = list.filter((p) => Utils.normalize(p.name).includes(term));
-    list = sortProducts(list, App.sortBy);
+    // Se a busca semântica já respondeu para o termo atual, preserva a ordem de
+    // relevância devolvida pela Lambda; caso contrário, usa o filtro local.
+    const semanticReady =
+      !!term &&
+      App.semanticStatus === 'ready' &&
+      App.semanticTerm === term &&
+      App.semanticOrder.length > 0;
+    if (semanticReady) {
+      const order = new Map(App.semanticOrder.map((id, i) => [id, i]));
+      list = list
+        .filter((p) => order.has(String(p.id)))
+        .sort((a, b) => order.get(String(a.id)) - order.get(String(b.id)));
+    } else if (term) {
+      list = list.filter((p) => Utils.normalize(p.name).includes(term));
+      list = sortProducts(list, App.sortBy);
+    } else {
+      list = sortProducts(list, App.sortBy);
+    }
 
     const total = list.length;
     const totalPages = Math.max(1, Math.ceil(total / App.pageSize));
@@ -305,18 +346,22 @@
   function productCardHtml(product) {
     const cat = App.categoryById[product.categoryId];
     const unit = Utils.unitLabel(product.unitMeasure);
+    // Link do card aponta para a página GEO estática (SEO/agentes); o botão de
+    // adicionar ao carrinho continua no fluxo dinâmico da SPA.
+    const slug = product.slug || Utils.slugify(product.name);
+    const productHref = `produto/${Utils.escapeHtml(slug)}.html`;
     const tags = [];
     if (unit) tags.push(`<span class="tag tag--gold">${Utils.escapeHtml(unit)}</span>`);
     if (cat) tags.push(`<span class="tag">${Utils.escapeHtml(cat.name)}</span>`);
 
     return `
       <article class="card">
-        <a class="card-media" href="#/produto/${product.id}" aria-label="${Utils.escapeHtml(product.name)}">
+        <a class="card-media" href="${productHref}" aria-label="${Utils.escapeHtml(product.name)}">
           ${imageTag(product.imageUrl, product.name, product.name)}
           <span class="card-tags">${tags.join('')}</span>
         </a>
         <div class="card-body">
-          <a class="card-title" href="#/produto/${product.id}">${Utils.escapeHtml(product.name)}</a>
+          <a class="card-title" href="${productHref}">${Utils.escapeHtml(product.name)}</a>
           <p class="card-desc">${Utils.escapeHtml(product.description || '')}</p>
           <div class="card-foot">
             <span class="card-price">${Utils.fmtBRL(product.price)}</span>
@@ -360,8 +405,71 @@
         box.hidden = false;
       })
       .catch(() => {
-        
+
       });
+  }
+
+  // ── Busca semântica (Desafio 2) ────────────────────────────────────────
+  // A Lambda devolve apenas ids + score. O frontend resolve os ids contra o
+  // catálogo local (products.json) e nunca injeta dados vindos da API em HTML
+  // via innerHTML — usa `textContent` e o renderizador já escapado.
+  function setSearchBadge(app, on) {
+    const badge = app.querySelector('#search-badge');
+    if (badge) badge.hidden = !on;
+  }
+
+  function setSearchStatus(app, message) {
+    const el = app.querySelector('#search-status');
+    if (!el) return;
+    el.textContent = message;
+  }
+
+  function resetSemantic(app) {
+    App.semanticStatus = 'idle';
+    App.semanticOrder = [];
+    App.semanticTerm = '';
+    setSearchBadge(app, false);
+    setSearchStatus(app, '');
+  }
+
+  async function runSemanticSearch(app, catId, rawTerm) {
+    const q = rawTerm.trim();
+    const normalizedQ = Utils.normalize(q);
+    App.semanticTerm = normalizedQ;
+    App.semanticStatus = 'loading';
+    setSearchBadge(app, false);
+    setSearchStatus(app, 'Buscando com IA…');
+
+    try {
+      const data = await Api.semanticSearch(q, 20);
+      const ids = (data && data.results ? data.results : []).map((r) => String(r.id));
+
+      // Ignora respostas que chegaram depois de o usuário já ter mudado o termo.
+      const current = app.querySelector('#search-input');
+      if (!current || Utils.normalize(current.value.trim()) !== normalizedQ) return;
+
+      if (!ids.length) {
+        App.semanticStatus = 'ready';
+        App.semanticOrder = [];
+        setSearchBadge(app, false);
+        setSearchStatus(app, 'Nenhum resultado semântico — mostrando busca local.');
+        return;
+      }
+
+      const byId = new Map(App.products.map((p) => [String(p.id), p]));
+      const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+      App.semanticOrder = ordered.map((p) => String(p.id));
+      App.semanticStatus = 'ready';
+      setSearchBadge(app, true);
+      setSearchStatus(app, `${ordered.length} resultado(s) por busca inteligente`);
+      renderGrid(app, catId);
+    } catch (err) {
+      // Bedrock/índice fora do ar: cai para o filtro local (já renderizado).
+      App.semanticStatus = 'error';
+      App.semanticOrder = [];
+      setSearchBadge(app, false);
+      setSearchStatus(app, 'Busca inteligente indisponível — usando busca local.');
+    }
   }
 
   // produto

@@ -39,6 +39,9 @@ export interface EventsStackProps extends cdk.StackProps {
  */
 export class EventsStack extends cdk.Stack {
     public readonly topic: sns.ITopic;
+    /** Tópico de alertas (alarmes + orçamento). Exportado para o ApiStack
+     *  anexar o alarme de erros da busca sem recriar o tópico. */
+    public alertsTopic!: sns.ITopic;
 
     constructor(scope: Construct, id: string, props: EventsStackProps) {
         super(scope, id, props);
@@ -140,6 +143,7 @@ export class EventsStack extends cdk.Stack {
             displayName: 'Alertas AI/R Coffee',
         });
         alertTopic.addSubscription(new subscriptions.EmailSubscription(alertEmail));
+        this.alertsTopic = alertTopic;
 
         new budgets.CfnBudget(this, 'MonthlyBudget', {
             budget: {

@@ -170,6 +170,126 @@ describe('Api.request', () => {
   });
 });
 
+describe('Api.chat', () => {
+  let fetchMock;
+
+  beforeEach(() => {
+    fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    delete global.fetch;
+  });
+
+  function ok(answer = 'Olá') {
+    return {
+      ok: true,
+      status: 200,
+      text: jest.fn().mockResolvedValue(JSON.stringify({ answer, products: [], refused: false }))
+    };
+  }
+
+  test('envia as mensagens em POST /chat sem retry na 1ª tentativa', async () => {
+    fetchMock.mockResolvedValue(ok('Tudo certo'));
+
+    const data = await Api.chat([{ role: 'user', content: 'oi' }]);
+
+    expect(data).toEqual({ answer: 'Tudo certo', products: [], refused: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe(BASE + '/chat');
+    expect(options.method).toBe('POST');
+    expect(JSON.parse(options.body)).toEqual({ messages: [{ role: 'user', content: 'oi' }] });
+  });
+
+  test('recupera de 502 transitório (cold start) com retry + onRetry', async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 502, text: jest.fn().mockResolvedValue(JSON.stringify({ message: 'bad gateway' })) })
+      .mockResolvedValueOnce(ok('Olá'));
+
+    const onRetry = jest.fn();
+    const promise = Api.chat([{ role: 'user', content: 'oi' }], 25000, onRetry);
+
+    await jest.advanceTimersByTimeAsync(2000);
+
+    const data = await promise;
+    expect(data.answer).toBe('Olá');
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test('recupera de falha de rede transitória com retry', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(ok('Olá'));
+
+    const promise = Api.chat([{ role: 'user', content: 'oi' }]);
+    await jest.advanceTimersByTimeAsync(2000);
+
+    const data = await promise;
+    expect(data.answer).toBe('Olá');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test('não faz retry em erro permanente (400)', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      text: jest.fn().mockResolvedValue(JSON.stringify({ message: 'entrada inválida' }))
+    });
+
+    await expect(Api.chat([{ role: 'user', content: 'oi' }])).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 400
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Api.semanticSearch', () => {
+  let fetchMock;
+
+  beforeEach(() => {
+    fetchMock = jest.fn();
+    global.fetch = fetchMock;
+  });
+
+  afterEach(() => {
+    delete global.fetch;
+  });
+
+  test('codifica a consulta e envia o limit para a rota /search', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: jest.fn().mockResolvedValue(JSON.stringify({ results: [{ id: 'a', score: 0.9 }], mode: 'hybrid' }))
+    });
+
+    const data = await Api.semanticSearch('café forte', 20);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      BASE + '/search?q=' + encodeURIComponent('café forte') + '&limit=20',
+      expect.objectContaining({ method: 'GET' })
+    );
+    expect(data).toEqual({ results: [{ id: 'a', score: 0.9 }], mode: 'hybrid' });
+  });
+
+  test('usa limit 20 por padrão', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: jest.fn().mockResolvedValue(JSON.stringify({ results: [], mode: 'hybrid' }))
+    });
+
+    await Api.semanticSearch('moedor');
+
+    expect(fetchMock.mock.calls[0][0]).toBe(BASE + '/search?q=moedor&limit=20');
+  });
+});
+
 describe('Api.getAllActiveProducts', () => {
   afterEach(() => {
     delete global.fetch;

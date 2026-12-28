@@ -32,6 +32,7 @@ test('ApiStack configura throttle, access log e retenção de logs', () => {
     cognitoDomain: identity.cognitoDomain,
     table: database.table,
     ordersTopic: events.topic,
+    alertsTopic: events.alertsTopic,
   });
 
   const template = Template.fromStack(stack);
@@ -62,7 +63,7 @@ test('ApiStack configura throttle, access log e retenção de logs', () => {
     },
   });
 
-  // Throttle mais restritivo por rota em checkout/orders. O webhook
+  // Throttle mais restritivo por rota em checkout/orders/busca. O webhook
   // /webhook/stripe NÃO aparece aqui: herda o padrão do stage (não agressivo).
   template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
     RouteSettings: {
@@ -74,14 +75,21 @@ test('ApiStack configura throttle, access log e retenção de logs', () => {
         ThrottlingBurstLimit: 10,
         ThrottlingRateLimit: 5,
       },
+      'GET /api/v1/search': {
+        ThrottlingBurstLimit: 10,
+        ThrottlingRateLimit: 5,
+      },
     },
   });
 
-  // As rotas explícitas (checkout/orders) coexistem com o catch-all /{proxy+}.
+  // As rotas explícitas (checkout/orders/busca) coexistem com o catch-all /{proxy+}.
   template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
     RouteKey: 'POST /api/v1/checkout/session',
   });
   template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
     RouteKey: 'GET /api/v1/orders/{orderId}',
+  });
+  template.hasResourceProperties('AWS::ApiGatewayV2::Route', {
+    RouteKey: 'GET /api/v1/search',
   });
 });
