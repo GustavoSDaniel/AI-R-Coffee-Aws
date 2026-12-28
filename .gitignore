@@ -72,3 +72,6 @@ cdk.out/
 # Docker Compose (legado do projeto antigo — o deploy é 100% serverless)
 compose.yaml
 docker-compose*.yml
+
+# Artefatos locais de `cdk synth` (log de erro do CLI, não versionar)
+infra/synth.err
