@@ -1,0 +1,15 @@
+{
+  "name": "geo",
+  "local": {
+    "errors": 0,
+    "warns": 0,
+    "ok": 963,
+    "approval_rate": 1
+  },
+  "remote": {
+    "errors": 0,
+    "warns": 0,
+    "ok": 992,
+    "approval_rate": 1
+  }
+}

@@ -1,0 +1,26 @@
+produto,categoria,schema_zod,zod_error,grounding,alucinacoes,resumoCurto_len,termosDeBusca_n,perguntasFrequentes_n
+Cappuccino de Avelã,Café,OK,,OK,0,109,5,3
+Flat White Australiano,Café,OK,,OK,0,71,5,3
+Cold Brew Artesanal,Café,OK,,OK,0,88,6,3
+Mocha Chocolate Belga,Café,OK,,OK,0,77,5,3
+Irish Coffee Clássico,Café,OK,,OK,0,67,6,3
+Matcha Latte,Café,OK,,OK,0,90,5,3
+Prensa Francesa de Vidro,Acessórios,OK,,OK,0,69,5,3
+Chaleira Bico de Ganso Inox,Acessórios,OK,,OK,0,69,6,3
+Moedor Manual de Cerâmica,Acessórios,OK,,OK,0,71,7,3
+Balança Digital com Timer,Acessórios,OK,,OK,0,74,5,3
+Copo Térmico Parede Dupla,Acessórios,OK,,OK,0,84,5,3
+Filtro Hario V60 Vidro,Acessórios,OK,,OK,0,60,5,3
+Tamper 58mm Madeira Nobre,Acessórios,OK,,OK,0,82,5,3
+Jarra Leiteira Pitcher,Acessórios,OK,,OK,0,47,5,3
+Aeropress Original,Acessórios,OK,,OK,0,65,6,3
+Kit Filtros de Papel (100un),Acessórios,OK,,OK,0,79,5,3
+Pelúcia Grão de Café Kawaii,Lifestyle,OK,,OK,0,80,5,3
+Caneca Capivara Barista,Lifestyle,OK,,OK,0,70,8,3
+Pin de Metal Latte Art,Lifestyle,OK,,OK,0,66,6,3
+Ecobag Powered by Coffee,Lifestyle,OK,,OK,0,62,5,3
+Colherzinha Pata de Gato,Lifestyle,OK,,OK,0,86,6,3
+Chaveiro Mini Prensa Francesa,Lifestyle,OK,,OK,0,105,5,3
+Vela Aromática Vanilla Latte,Lifestyle,OK,,OK,0,70,6,3
+Adesivos Fofos de Cafeteria,Lifestyle,OK,,OK,0,75,5,3
+Garrafa Térmica Gatinho 300ml,Lifestyle,OK,,OK,0,60,5,3

@@ -1,0 +1,46 @@
+{
+  "name": "busca-semantica",
+  "limit": 5,
+  "note": "expected = nomes exatos de produtos (resolvidos para ids em runtime). Conjuntos = qualquer item do conjunto conta como acerto. Lista vazia = consulta fora de domínio (deve retornar vazio).",
+  "queries": [
+    { "id": "s01", "query": "moedor manual de cerâmica", "type": "nome-exato", "expected": ["Moedor Manual de Cerâmica"] },
+    { "id": "s02", "query": "prensa francesa de vidro", "type": "nome-exato", "expected": ["Prensa Francesa de Vidro"] },
+    { "id": "s03", "query": "caneca capivara barista", "type": "nome-exato", "expected": ["Caneca Capivara Barista"] },
+    { "id": "s04", "query": "filtro hario v60 vidro", "type": "nome-exato", "expected": ["Filtro Hario V60 Vidro"] },
+    { "id": "s05", "query": "garrafa térmica gatinho 300ml", "type": "nome-exato", "expected": ["Garrafa Térmica Gatinho 300ml"] },
+
+    { "id": "s06", "query": "cafeteira de viagem", "type": "sinonimo", "expected": ["Aeropress Original"] },
+    { "id": "s07", "query": "moedor de café", "type": "sinonimo", "expected": ["Moedor Manual de Cerâmica"] },
+    { "id": "s08", "query": "balança para pesar café", "type": "sinonimo", "expected": ["Balança Digital com Timer"] },
+    { "id": "s09", "query": "jarra para fazer latte art", "type": "sinonimo", "expected": ["Jarra Leiteira Pitcher"] },
+    { "id": "s10", "query": "sacola ecológica de algodão", "type": "sinonimo", "expected": ["Ecobag Powered by Coffee"] },
+    { "id": "s11", "query": "garrafa que mantém café quente", "type": "sinonimo", "expected": ["Copo Térmico Parede Dupla"] },
+
+    { "id": "s12", "query": "presente para quem ama café", "type": "intencao", "expected": ["Pelúcia Grão de Café Kawaii", "Caneca Capivara Barista", "Pin de Metal Latte Art", "Ecobag Powered by Coffee", "Colherzinha Pata de Gato", "Chaveiro Mini Prensa Francesa", "Vela Aromática Vanilla Latte", "Adesivos Fofos de Cafeteria", "Garrafa Térmica Gatinho 300ml"] },
+    { "id": "s13", "query": "algo para fazer café em casa", "type": "intencao", "expected": ["Prensa Francesa de Vidro", "Chaleira Bico de Ganso Inox", "Moedor Manual de Cerâmica", "Balança Digital com Timer", "Copo Térmico Parede Dupla", "Filtro Hario V60 Vidro", "Tamper 58mm Madeira Nobre", "Jarra Leiteira Pitcher", "Aeropress Original", "Kit Filtros de Papel (100un)"] },
+    { "id": "s14", "query": "bebida gelada para o calor", "type": "intencao", "expected": ["Cold Brew Artesanal"] },
+    { "id": "s15", "query": "caneca de capivara", "type": "intencao", "expected": ["Caneca Capivara Barista"] },
+    { "id": "s16", "query": "item para decorar o notebook", "type": "intencao", "expected": ["Adesivos Fofos de Cafeteria"] },
+
+    { "id": "s17", "query": "prensa franceza", "type": "digitacao", "expected": ["Prensa Francesa de Vidro"] },
+    { "id": "s18", "query": "capuccino de avela", "type": "digitacao", "expected": ["Cappuccino de Avelã"] },
+    { "id": "s19", "query": "moedor de ceramica", "type": "digitacao", "expected": ["Moedor Manual de Cerâmica"] },
+    { "id": "s20", "query": "balanca com timer", "type": "digitacao", "expected": ["Balança Digital com Timer"] },
+    { "id": "s21", "query": "copo termico parede dupla", "type": "digitacao", "expected": ["Copo Térmico Parede Dupla"] },
+
+    { "id": "s22", "query": "coffee grinder", "type": "ingles", "expected": ["Moedor Manual de Cerâmica"] },
+    { "id": "s23", "query": "french press", "type": "ingles", "expected": ["Prensa Francesa de Vidro"] },
+    { "id": "s24", "query": "coffee maker", "type": "ingles", "expected": ["Aeropress Original", "Prensa Francesa de Vidro"] },
+    { "id": "s25", "query": "matcha tea", "type": "ingles", "expected": ["Matcha Latte"] },
+    { "id": "s26", "query": "gift for coffee lover", "type": "ingles", "expected": ["Pelúcia Grão de Café Kawaii", "Caneca Capivara Barista", "Pin de Metal Latte Art", "Ecobag Powered by Coffee", "Colherzinha Pata de Gato", "Chaveiro Mini Prensa Francesa", "Vela Aromática Vanilla Latte", "Adesivos Fofos de Cafeteria", "Garrafa Térmica Gatinho 300ml"] },
+
+    { "id": "s27", "query": "café", "type": "vaga", "expected": ["Cappuccino de Avelã", "Flat White Australiano", "Cold Brew Artesanal", "Mocha Chocolate Belga", "Irish Coffee Clássico", "Matcha Latte"] },
+    { "id": "s28", "query": "acessórios", "type": "vaga", "expected": ["Prensa Francesa de Vidro", "Chaleira Bico de Ganso Inox", "Moedor Manual de Cerâmica", "Balança Digital com Timer", "Copo Térmico Parede Dupla", "Filtro Hario V60 Vidro", "Tamper 58mm Madeira Nobre", "Jarra Leiteira Pitcher", "Aeropress Original", "Kit Filtros de Papel (100un)"] },
+    { "id": "s29", "query": "presente", "type": "vaga", "expected": ["Pelúcia Grão de Café Kawaii", "Caneca Capivara Barista", "Pin de Metal Latte Art", "Ecobag Powered by Coffee", "Colherzinha Pata de Gato", "Chaveiro Mini Prensa Francesa", "Vela Aromática Vanilla Latte", "Adesivos Fofos de Cafeteria", "Garrafa Térmica Gatinho 300ml"] },
+
+    { "id": "s30", "query": "ração para cachorro", "type": "fora-de-dominio", "expected": [] },
+    { "id": "s31", "query": "fones de ouvido", "type": "fora-de-dominio", "expected": [] },
+    { "id": "s32", "query": "notebook gamer", "type": "fora-de-dominio", "expected": [] },
+    { "id": "s33", "query": "passagem aérea para SP", "type": "fora-de-dominio", "expected": [] }
+  ]
+}

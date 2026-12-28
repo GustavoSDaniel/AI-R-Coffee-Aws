@@ -1,0 +1,60 @@
+{
+  "name": "geo-teste-simples",
+  "modelId": "amazon.nova-micro-v1:0",
+  "input_tokens": 7520,
+  "output_tokens": 394,
+  "latency_ms": 2917,
+  "questions": [
+    {
+      "id": "g01",
+      "question": "Quantos produtos a loja tem no catálogo?",
+      "expected": "25"
+    },
+    {
+      "id": "g02",
+      "question": "Quais são as categorias de produtos da loja?",
+      "expected": "Café, Acessórios e Lifestyle"
+    },
+    {
+      "id": "g03",
+      "question": "Qual é o produto mais caro?",
+      "expected": "Aeropress Original (R$ 320,00)"
+    },
+    {
+      "id": "g04",
+      "question": "Qual é o produto mais barato?",
+      "expected": "Adesivos Fofos de Cafeteria (R$ 15,00)"
+    },
+    {
+      "id": "g05",
+      "question": "Quanto custa o Moedor Manual de Cerâmica?",
+      "expected": "R$ 189,90"
+    },
+    {
+      "id": "g06",
+      "question": "A loja vende algum item de pelúcia? Qual e quanto custa?",
+      "expected": "Pelúcia Grão de Café Kawaii, R$ 65,00"
+    },
+    {
+      "id": "g07",
+      "question": "Qual é a moeda dos preços?",
+      "expected": "BRL"
+    },
+    {
+      "id": "g08",
+      "question": "Cite dois produtos da categoria Café.",
+      "expected": "Cappuccino de Avelã e Flat White Australiano (ou outro da categoria)"
+    },
+    {
+      "id": "g09",
+      "question": "A loja tem produtos para preparar café em casa? Dê um exemplo.",
+      "expected": "Sim; ex. Prensa Francesa de Vidro"
+    },
+    {
+      "id": "g10",
+      "question": "O que é a categoria Lifestyle? Dê um exemplo de produto.",
+      "expected": "Itens de estilo de vida; ex. Caneca Capivara Barista"
+    }
+  ],
+  "raw_answer": "{\n  \"respostas\": [\n    {\n      \"id\": \"g01\",\n      \"resposta\": \"25\"\n    },\n    {\n      \"id\": \"g02\",\n      \"resposta\": \"Café, Acessórios, Lifestyle\"\n    },\n    {\n      \"id\": \"g03\",\n      \"resposta\": \"Aeropress Original - R$ 320,00\"\n    },\n    {\n      \"id\": \"g04\",\n      \"resposta\": \"Adesivos Fofos de Cafeteria - R$ 15,00\"\n    },\n    {\n      \"id\": \"g05\",\n      \"resposta\": \"R$ 189,90\"\n    },\n    {\n      \"id\": \"g06\",\n      \"resposta\": \"Sim, a loja vende um item de pelúcia. O produto é a Pelúcia Grão de Café Kawaii, que custa R$ 65,00.\"\n    },\n    {\n      \"id\": \"g07\",\n      \"resposta\": \"BRL\"\n    },\n    {\n      \"id\": \"g08\",\n      \"resposta\": \"Cappuccino de Avelã e Flat White Australiano\"\n    },\n    {\n      \"id\": \"g09\",\n      \"resposta\": \"Sim, a loja vende itens para preparar café em casa. Um exemplo é a Prensa Francesa de Vidro, que serve para extrações ricas em óleos essenciais.\"\n    },\n    {\n      \"id\": \"g10\",\n      \"resposta\": \"A categoria Lifestyle inclui produtos que combinam estilo de vida com o tema do café. Um exemplo é a Pelúcia Grão de Café Kawaii, um grão de café de pelúcia fofo de 20cm.\"\n    }\n  ]\n}"
+}

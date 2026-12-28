@@ -1,0 +1,364 @@
+{
+  "summary": {
+    "name": "busca-semantica",
+    "model": "amazon.titan-embed-text-v2:0",
+    "dimensions": 1024,
+    "n_queries": 33,
+    "limit": 5,
+    "metrics": {
+      "keyword": {
+        "hit1": 0.7931034482758621,
+        "hit3": 0.8620689655172413,
+        "mrr": 0.8275862068965517,
+        "top1_exact": 0.7931034482758621,
+        "no_result": 0.12121212121212122
+      },
+      "semantic": {
+        "hit1": 0.7586206896551724,
+        "hit3": 0.8275862068965517,
+        "mrr": 0.7959770114942529,
+        "top1_exact": 0.6551724137931034,
+        "no_result": 0.12121212121212122
+      },
+      "hybrid": {
+        "hit1": 0.8275862068965517,
+        "hit3": 0.896551724137931,
+        "mrr": 0.8706896551724138,
+        "top1_exact": 0.7931034482758621,
+        "no_result": 0.06060606060606061
+      }
+    }
+  },
+  "queries": [
+    {
+      "id": "s01",
+      "query": "moedor manual de cerâmica",
+      "type": "nome-exato",
+      "expected": "Moedor Manual de Cerâmica",
+      "keyword_top1": "Moedor Manual de Cerâmica",
+      "semantic_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top3": "Moedor Manual de Cerâmica · Caneca Capivara Barista · Colherzinha Pata de Gato · Tamper 58mm Madeira Nobre"
+    },
+    {
+      "id": "s02",
+      "query": "prensa francesa de vidro",
+      "type": "nome-exato",
+      "expected": "Prensa Francesa de Vidro",
+      "keyword_top1": "Prensa Francesa de Vidro",
+      "semantic_top1": "Prensa Francesa de Vidro",
+      "hybrid_top1": "Prensa Francesa de Vidro",
+      "hybrid_top3": "Prensa Francesa de Vidro · Chaveiro Mini Prensa Francesa · Filtro Hario V60 Vidro"
+    },
+    {
+      "id": "s03",
+      "query": "caneca capivara barista",
+      "type": "nome-exato",
+      "expected": "Caneca Capivara Barista",
+      "keyword_top1": "Caneca Capivara Barista",
+      "semantic_top1": "Caneca Capivara Barista",
+      "hybrid_top1": "Caneca Capivara Barista",
+      "hybrid_top3": "Caneca Capivara Barista · Jarra Leiteira Pitcher · Pin de Metal Latte Art · Cappuccino de Avelã"
+    },
+    {
+      "id": "s04",
+      "query": "filtro hario v60 vidro",
+      "type": "nome-exato",
+      "expected": "Filtro Hario V60 Vidro",
+      "keyword_top1": "Filtro Hario V60 Vidro",
+      "semantic_top1": "Filtro Hario V60 Vidro",
+      "hybrid_top1": "Filtro Hario V60 Vidro",
+      "hybrid_top3": "Filtro Hario V60 Vidro · Prensa Francesa de Vidro · Chaleira Bico de Ganso Inox · Tamper 58mm Madeira Nobre · Kit Filtros de Papel (100un)"
+    },
+    {
+      "id": "s05",
+      "query": "garrafa térmica gatinho 300ml",
+      "type": "nome-exato",
+      "expected": "Garrafa Térmica Gatinho 300ml",
+      "keyword_top1": "Garrafa Térmica Gatinho 300ml",
+      "semantic_top1": "Garrafa Térmica Gatinho 300ml",
+      "hybrid_top1": "Garrafa Térmica Gatinho 300ml",
+      "hybrid_top3": "Garrafa Térmica Gatinho 300ml · Adesivos Fofos de Cafeteria · Colherzinha Pata de Gato · Jarra Leiteira Pitcher · Copo Térmico Parede Dupla"
+    },
+    {
+      "id": "s06",
+      "query": "cafeteira de viagem",
+      "type": "sinonimo",
+      "expected": "Aeropress Original",
+      "keyword_top1": "Aeropress Original",
+      "semantic_top1": "Aeropress Original",
+      "hybrid_top1": "Aeropress Original",
+      "hybrid_top3": "Aeropress Original · Prensa Francesa de Vidro · Filtro Hario V60 Vidro · Chaveiro Mini Prensa Francesa · Cappuccino de Avelã"
+    },
+    {
+      "id": "s07",
+      "query": "moedor de café",
+      "type": "sinonimo",
+      "expected": "Moedor Manual de Cerâmica",
+      "keyword_top1": "Moedor Manual de Cerâmica",
+      "semantic_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top3": "Moedor Manual de Cerâmica · Pelúcia Grão de Café Kawaii · Cappuccino de Avelã · Flat White Australiano · Cold Brew Artesanal"
+    },
+    {
+      "id": "s08",
+      "query": "balança para pesar café",
+      "type": "sinonimo",
+      "expected": "Balança Digital com Timer",
+      "keyword_top1": "Balança Digital com Timer",
+      "semantic_top1": "Balança Digital com Timer",
+      "hybrid_top1": "Balança Digital com Timer",
+      "hybrid_top3": "Balança Digital com Timer · Pelúcia Grão de Café Kawaii · Cappuccino de Avelã · Flat White Australiano · Cold Brew Artesanal"
+    },
+    {
+      "id": "s09",
+      "query": "jarra para fazer latte art",
+      "type": "sinonimo",
+      "expected": "Jarra Leiteira Pitcher",
+      "keyword_top1": "Jarra Leiteira Pitcher",
+      "semantic_top1": "Jarra Leiteira Pitcher",
+      "hybrid_top1": "Jarra Leiteira Pitcher",
+      "hybrid_top3": "Jarra Leiteira Pitcher · Pin de Metal Latte Art · Matcha Latte · Vela Aromática Vanilla Latte · Cold Brew Artesanal"
+    },
+    {
+      "id": "s10",
+      "query": "sacola ecológica de algodão",
+      "type": "sinonimo",
+      "expected": "Ecobag Powered by Coffee",
+      "keyword_top1": "Ecobag Powered by Coffee",
+      "semantic_top1": "Ecobag Powered by Coffee",
+      "hybrid_top1": "Ecobag Powered by Coffee",
+      "hybrid_top3": "Ecobag Powered by Coffee"
+    },
+    {
+      "id": "s11",
+      "query": "garrafa que mantém café quente",
+      "type": "sinonimo",
+      "expected": "Copo Térmico Parede Dupla",
+      "keyword_top1": "Garrafa Térmica Gatinho 300ml",
+      "semantic_top1": "Garrafa Térmica Gatinho 300ml",
+      "hybrid_top1": "Garrafa Térmica Gatinho 300ml",
+      "hybrid_top3": "Garrafa Térmica Gatinho 300ml · Copo Térmico Parede Dupla · Irish Coffee Clássico · Cold Brew Artesanal · Prensa Francesa de Vidro"
+    },
+    {
+      "id": "s12",
+      "query": "presente para quem ama café",
+      "type": "intencao",
+      "expected": "Pelúcia Grão de Café Kawaii | Caneca Capivara Barista | Pin de Metal Latte Art | Ecobag Powered by Coffee | Colherzinha Pata de Gato | Chaveiro Mini Prensa Francesa | Vela Aromática Vanilla Latte | Adesivos Fofos de Cafeteria | Garrafa Térmica Gatinho 300ml",
+      "keyword_top1": "Pelúcia Grão de Café Kawaii",
+      "semantic_top1": "Irish Coffee Clássico",
+      "hybrid_top1": "Irish Coffee Clássico",
+      "hybrid_top3": "Irish Coffee Clássico · Prensa Francesa de Vidro · Aeropress Original · Caneca Capivara Barista · Pelúcia Grão de Café Kawaii"
+    },
+    {
+      "id": "s13",
+      "query": "algo para fazer café em casa",
+      "type": "intencao",
+      "expected": "Prensa Francesa de Vidro | Chaleira Bico de Ganso Inox | Moedor Manual de Cerâmica | Balança Digital com Timer | Copo Térmico Parede Dupla | Filtro Hario V60 Vidro | Tamper 58mm Madeira Nobre | Jarra Leiteira Pitcher | Aeropress Original | Kit Filtros de Papel (100un)",
+      "keyword_top1": "Pelúcia Grão de Café Kawaii",
+      "semantic_top1": "Irish Coffee Clássico",
+      "hybrid_top1": "Cold Brew Artesanal",
+      "hybrid_top3": "Cold Brew Artesanal · Irish Coffee Clássico · Pelúcia Grão de Café Kawaii · Cappuccino de Avelã · Flat White Australiano"
+    },
+    {
+      "id": "s14",
+      "query": "bebida gelada para o calor",
+      "type": "intencao",
+      "expected": "Cold Brew Artesanal",
+      "keyword_top1": "Cappuccino de Avelã",
+      "semantic_top1": "Copo Térmico Parede Dupla",
+      "hybrid_top1": "Cappuccino de Avelã",
+      "hybrid_top3": "Cappuccino de Avelã · Irish Coffee Clássico · Matcha Latte · Copo Térmico Parede Dupla"
+    },
+    {
+      "id": "s15",
+      "query": "caneca de capivara",
+      "type": "intencao",
+      "expected": "Caneca Capivara Barista",
+      "keyword_top1": "Caneca Capivara Barista",
+      "semantic_top1": "Caneca Capivara Barista",
+      "hybrid_top1": "Caneca Capivara Barista",
+      "hybrid_top3": "Caneca Capivara Barista · Cappuccino de Avelã"
+    },
+    {
+      "id": "s16",
+      "query": "item para decorar o notebook",
+      "type": "intencao",
+      "expected": "Adesivos Fofos de Cafeteria",
+      "keyword_top1": "Adesivos Fofos de Cafeteria",
+      "semantic_top1": "Adesivos Fofos de Cafeteria",
+      "hybrid_top1": "Adesivos Fofos de Cafeteria",
+      "hybrid_top3": "Adesivos Fofos de Cafeteria · Kit Filtros de Papel (100un) · Pin de Metal Latte Art · Tamper 58mm Madeira Nobre · Aeropress Original"
+    },
+    {
+      "id": "s17",
+      "query": "prensa franceza",
+      "type": "digitacao",
+      "expected": "Prensa Francesa de Vidro",
+      "keyword_top1": "Prensa Francesa de Vidro",
+      "semantic_top1": "Prensa Francesa de Vidro",
+      "hybrid_top1": "Prensa Francesa de Vidro",
+      "hybrid_top3": "Prensa Francesa de Vidro · Chaveiro Mini Prensa Francesa"
+    },
+    {
+      "id": "s18",
+      "query": "capuccino de avela",
+      "type": "digitacao",
+      "expected": "Cappuccino de Avelã",
+      "keyword_top1": "Cappuccino de Avelã",
+      "semantic_top1": "Cappuccino de Avelã",
+      "hybrid_top1": "Cappuccino de Avelã",
+      "hybrid_top3": "Cappuccino de Avelã · Caneca Capivara Barista"
+    },
+    {
+      "id": "s19",
+      "query": "moedor de ceramica",
+      "type": "digitacao",
+      "expected": "Moedor Manual de Cerâmica",
+      "keyword_top1": "Moedor Manual de Cerâmica",
+      "semantic_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top3": "Moedor Manual de Cerâmica · Caneca Capivara Barista · Colherzinha Pata de Gato · Tamper 58mm Madeira Nobre"
+    },
+    {
+      "id": "s20",
+      "query": "balanca com timer",
+      "type": "digitacao",
+      "expected": "Balança Digital com Timer",
+      "keyword_top1": "Balança Digital com Timer",
+      "semantic_top1": "Balança Digital com Timer",
+      "hybrid_top1": "Balança Digital com Timer",
+      "hybrid_top3": "Balança Digital com Timer · Garrafa Térmica Gatinho 300ml · Colherzinha Pata de Gato"
+    },
+    {
+      "id": "s21",
+      "query": "copo termico parede dupla",
+      "type": "digitacao",
+      "expected": "Copo Térmico Parede Dupla",
+      "keyword_top1": "Copo Térmico Parede Dupla",
+      "semantic_top1": "Copo Térmico Parede Dupla",
+      "hybrid_top1": "Copo Térmico Parede Dupla",
+      "hybrid_top3": "Copo Térmico Parede Dupla · Garrafa Térmica Gatinho 300ml · Cappuccino de Avelã · Flat White Australiano · Ecobag Powered by Coffee"
+    },
+    {
+      "id": "s22",
+      "query": "coffee grinder",
+      "type": "ingles",
+      "expected": "Moedor Manual de Cerâmica",
+      "keyword_top1": "Moedor Manual de Cerâmica",
+      "semantic_top1": "Ecobag Powered by Coffee",
+      "hybrid_top1": "Moedor Manual de Cerâmica",
+      "hybrid_top3": "Moedor Manual de Cerâmica · Pelúcia Grão de Café Kawaii · Cappuccino de Avelã · Flat White Australiano · Cold Brew Artesanal"
+    },
+    {
+      "id": "s23",
+      "query": "french press",
+      "type": "ingles",
+      "expected": "Prensa Francesa de Vidro",
+      "keyword_top1": "",
+      "semantic_top1": "Prensa Francesa de Vidro",
+      "hybrid_top1": "Prensa Francesa de Vidro",
+      "hybrid_top3": "Prensa Francesa de Vidro · Chaveiro Mini Prensa Francesa"
+    },
+    {
+      "id": "s24",
+      "query": "coffee maker",
+      "type": "ingles",
+      "expected": "Aeropress Original | Prensa Francesa de Vidro",
+      "keyword_top1": "Pelúcia Grão de Café Kawaii",
+      "semantic_top1": "Irish Coffee Clássico",
+      "hybrid_top1": "Pelúcia Grão de Café Kawaii",
+      "hybrid_top3": "Pelúcia Grão de Café Kawaii · Prensa Francesa de Vidro · Filtro Hario V60 Vidro · Aeropress Original · Chaveiro Mini Prensa Francesa"
+    },
+    {
+      "id": "s25",
+      "query": "matcha tea",
+      "type": "ingles",
+      "expected": "Matcha Latte",
+      "keyword_top1": "Matcha Latte",
+      "semantic_top1": "Matcha Latte",
+      "hybrid_top1": "Matcha Latte",
+      "hybrid_top3": "Matcha Latte · Pin de Metal Latte Art · Mocha Chocolate Belga · Vela Aromática Vanilla Latte"
+    },
+    {
+      "id": "s26",
+      "query": "gift for coffee lover",
+      "type": "ingles",
+      "expected": "Pelúcia Grão de Café Kawaii | Caneca Capivara Barista | Pin de Metal Latte Art | Ecobag Powered by Coffee | Colherzinha Pata de Gato | Chaveiro Mini Prensa Francesa | Vela Aromática Vanilla Latte | Adesivos Fofos de Cafeteria | Garrafa Térmica Gatinho 300ml",
+      "keyword_top1": "Pelúcia Grão de Café Kawaii",
+      "semantic_top1": "Ecobag Powered by Coffee",
+      "hybrid_top1": "Ecobag Powered by Coffee",
+      "hybrid_top3": "Ecobag Powered by Coffee · Pelúcia Grão de Café Kawaii · Chaveiro Mini Prensa Francesa · Cappuccino de Avelã · Flat White Australiano"
+    },
+    {
+      "id": "s27",
+      "query": "café",
+      "type": "vaga",
+      "expected": "Cappuccino de Avelã | Flat White Australiano | Cold Brew Artesanal | Mocha Chocolate Belga | Irish Coffee Clássico | Matcha Latte",
+      "keyword_top1": "Pelúcia Grão de Café Kawaii",
+      "semantic_top1": "Irish Coffee Clássico",
+      "hybrid_top1": "Cappuccino de Avelã",
+      "hybrid_top3": "Cappuccino de Avelã · Cold Brew Artesanal · Irish Coffee Clássico · Pelúcia Grão de Café Kawaii · Flat White Australiano"
+    },
+    {
+      "id": "s28",
+      "query": "acessórios",
+      "type": "vaga",
+      "expected": "Prensa Francesa de Vidro | Chaleira Bico de Ganso Inox | Moedor Manual de Cerâmica | Balança Digital com Timer | Copo Térmico Parede Dupla | Filtro Hario V60 Vidro | Tamper 58mm Madeira Nobre | Jarra Leiteira Pitcher | Aeropress Original | Kit Filtros de Papel (100un)",
+      "keyword_top1": "Prensa Francesa de Vidro",
+      "semantic_top1": "Filtro Hario V60 Vidro",
+      "hybrid_top1": "Prensa Francesa de Vidro",
+      "hybrid_top3": "Prensa Francesa de Vidro · Chaleira Bico de Ganso Inox · Moedor Manual de Cerâmica · Filtro Hario V60 Vidro · Jarra Leiteira Pitcher"
+    },
+    {
+      "id": "s29",
+      "query": "presente",
+      "type": "vaga",
+      "expected": "Pelúcia Grão de Café Kawaii | Caneca Capivara Barista | Pin de Metal Latte Art | Ecobag Powered by Coffee | Colherzinha Pata de Gato | Chaveiro Mini Prensa Francesa | Vela Aromática Vanilla Latte | Adesivos Fofos de Cafeteria | Garrafa Térmica Gatinho 300ml",
+      "keyword_top1": "Pelúcia Grão de Café Kawaii",
+      "semantic_top1": "",
+      "hybrid_top1": "Pelúcia Grão de Café Kawaii",
+      "hybrid_top3": "Pelúcia Grão de Café Kawaii · Chaveiro Mini Prensa Francesa"
+    },
+    {
+      "id": "s30",
+      "query": "ração para cachorro",
+      "type": "fora-de-dominio",
+      "expected": "",
+      "keyword_top1": "",
+      "semantic_top1": "",
+      "hybrid_top1": "",
+      "hybrid_top3": ""
+    },
+    {
+      "id": "s31",
+      "query": "fones de ouvido",
+      "type": "fora-de-dominio",
+      "expected": "",
+      "keyword_top1": "",
+      "semantic_top1": "",
+      "hybrid_top1": "",
+      "hybrid_top3": ""
+    },
+    {
+      "id": "s32",
+      "query": "notebook gamer",
+      "type": "fora-de-dominio",
+      "expected": "",
+      "keyword_top1": "Adesivos Fofos de Cafeteria",
+      "semantic_top1": "",
+      "hybrid_top1": "Adesivos Fofos de Cafeteria",
+      "hybrid_top3": "Adesivos Fofos de Cafeteria"
+    },
+    {
+      "id": "s33",
+      "query": "passagem aérea para SP",
+      "type": "fora-de-dominio",
+      "expected": "",
+      "keyword_top1": "",
+      "semantic_top1": "Aeropress Original",
+      "hybrid_top1": "Aeropress Original",
+      "hybrid_top3": "Aeropress Original"
+    }
+  ]
+}

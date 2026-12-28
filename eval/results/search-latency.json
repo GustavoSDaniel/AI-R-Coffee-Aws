@@ -1,0 +1,13 @@
+{
+  "cold_first_request_ms": 1717,
+  "warm_repeated_ms": {
+    "p50": 177,
+    "p95": 211.8000000000002,
+    "n": 20
+  },
+  "varied_queries_ms": {
+    "p50": 303,
+    "p95": 422.2,
+    "n": 33
+  }
+}

@@ -1,0 +1,11 @@
+id,question,expected,answer
+g01,Quantos produtos a loja tem no catálogo?,25,
+g02,Quais são as categorias de produtos da loja?,"Café, Acessórios e Lifestyle",
+g03,Qual é o produto mais caro?,"Aeropress Original (R$ 320,00)",
+g04,Qual é o produto mais barato?,"Adesivos Fofos de Cafeteria (R$ 15,00)",
+g05,Quanto custa o Moedor Manual de Cerâmica?,"R$ 189,90",
+g06,A loja vende algum item de pelúcia? Qual e quanto custa?,"Pelúcia Grão de Café Kawaii, R$ 65,00",
+g07,Qual é a moeda dos preços?,BRL,
+g08,Cite dois produtos da categoria Café.,Cappuccino de Avelã e Flat White Australiano (ou outro da categoria),
+g09,A loja tem produtos para preparar café em casa? Dê um exemplo.,Sim; ex. Prensa Francesa de Vidro,
+g10,O que é a categoria Lifestyle? Dê um exemplo de produto.,Itens de estilo de vida; ex. Caneca Capivara Barista,

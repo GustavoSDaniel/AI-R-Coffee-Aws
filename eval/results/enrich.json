@@ -1,0 +1,290 @@
+{
+  "summary": {
+    "name": "enriquecimento",
+    "total_produtos": 25,
+    "schema_validos": 25,
+    "schema_rate": 1,
+    "grounding_ok": 25,
+    "grounding_approval_rate": 1,
+    "alucinacoes_encontradas": 0,
+    "meta_zero_alucinacao": true,
+    "findings": []
+  },
+  "produtos": [
+    {
+      "produto": "Cappuccino de Avelã",
+      "categoria": "Café",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 109,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Flat White Australiano",
+      "categoria": "Café",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 71,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Cold Brew Artesanal",
+      "categoria": "Café",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 88,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Mocha Chocolate Belga",
+      "categoria": "Café",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 77,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Irish Coffee Clássico",
+      "categoria": "Café",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 67,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Matcha Latte",
+      "categoria": "Café",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 90,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Prensa Francesa de Vidro",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 69,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Chaleira Bico de Ganso Inox",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 69,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Moedor Manual de Cerâmica",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 71,
+      "termosDeBusca_n": 7,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Balança Digital com Timer",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 74,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Copo Térmico Parede Dupla",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 84,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Filtro Hario V60 Vidro",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 60,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Tamper 58mm Madeira Nobre",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 82,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Jarra Leiteira Pitcher",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 47,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Aeropress Original",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 65,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Kit Filtros de Papel (100un)",
+      "categoria": "Acessórios",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 79,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Pelúcia Grão de Café Kawaii",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 80,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Caneca Capivara Barista",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 70,
+      "termosDeBusca_n": 8,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Pin de Metal Latte Art",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 66,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Ecobag Powered by Coffee",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 62,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Colherzinha Pata de Gato",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 86,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Chaveiro Mini Prensa Francesa",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 105,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Vela Aromática Vanilla Latte",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 70,
+      "termosDeBusca_n": 6,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Adesivos Fofos de Cafeteria",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 75,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    },
+    {
+      "produto": "Garrafa Térmica Gatinho 300ml",
+      "categoria": "Lifestyle",
+      "schema_zod": "OK",
+      "zod_error": "",
+      "grounding": "OK",
+      "alucinacoes": 0,
+      "resumoCurto_len": 60,
+      "termosDeBusca_n": 5,
+      "perguntasFrequentes_n": 3
+    }
+  ]
+}
