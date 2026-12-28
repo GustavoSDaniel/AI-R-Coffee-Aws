@@ -389,7 +389,7 @@ RAG_KB_ID=<KnowledgeBaseId> RAG_DATA_SOURCE_ID=<DataSourceId> npm run rag:sync
 
 Outputs do deploy incluem: URL do CloudFront (loja), `ApiUrl` (API Gateway), `KnowledgeBaseId`/`DataSourceId` (RAG). Configure o webhook do Stripe no painel (URL `https://<api-gateway-id>.execute-api.us-east-1.amazonaws.com/webhook/stripe`, eventos `checkout.session.completed` e `payment_intent.succeeded`). Cartões de teste do Stripe (modo test): ver §2.3.
 
-> **Cold start da API (medido):** a `ApiFunction` (Spring Boot em container) inicia em **~10,0 s** — a fase `init` atinge o teto de 10 s do Lambda (`Status: timeout`). O `Dockerfile.lambda` já aplica `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`; reimplante com `cdk deploy` para observar a redução. `provisioned concurrency` é uma opção documentada (não habilitada por custo). Ver `docs/ARCHITECTURE.md` §5.
+> **Cold start da API (medido):** a `ApiFunction` (Spring Boot em container) inicia em **~9,5 s** (9.497,69 ms) — antes do tuning JVM eram ~10,0 s, com a fase `init` estourando o teto de 10 s do Lambda (`Status: timeout`). O `Dockerfile.lambda` aplica `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`. `provisioned concurrency` é uma opção documentada (não habilitada por custo). Ver `docs/ARCHITECTURE.md` §5.
 
 ---
 

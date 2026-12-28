@@ -62,10 +62,13 @@ SNS "ai-r-coffee-orders" (fan-out, rawMessageDelivery: true)
 ## 5. Cold start — medição
 
 **Status AWS (medido em 2026-12-28, perfil `aluno`, conta `023191570784`):** o
-`Init Duration` da `ApiFunction` é **~10,0 s** (min 9.999 ms / média 9.999,7 ms /
-max 10.000,2 ms, n=12 cold starts em 7 dias) — a fase `init` **atinge o teto de
-10 s do Lambda** (`INIT_REPORT ... Status: timeout` em todas as amostras).
-`Max Memory Used` ≈ 330–360 MB (dos 2.048 MB alocados).
+`Init Duration` da `ApiFunction` caiu de **~10,0 s** (min 9.999 ms / média
+9.999,7 ms / max 10.000,2 ms, n=12 cold starts em 7 dias — `INIT_REPORT ...
+Status: timeout` em todas as amostras) para **~9,5 s** (9.497,69 ms em 1 cold
+start logo após o re-deploy com o tuning JVM do `Dockerfile.lambda`): a fase
+`init` agora **conclui sem estourar o teto de 10 s do Lambda** (sem `Status:
+timeout`). O Spring Boot sobe em ~6,8 s. `Max Memory Used` ≈ 273 MB (dos 2.048 MB
+alocados; antes ~330–360 MB).
 
 ### Procedimento exato para o usuário (rodar com credenciais)
 
@@ -79,10 +82,10 @@ aws lambda list-functions \
   --query 'Functions[].[FunctionName,PackageType,MemorySize,Timeout]' \
   --output table
 
-# 2. Cold start da API (a principal — container Spring Boot, maior impacto)
-#    Troque <ApiFunction> pelo nome físico listado no passo 1.
+# 2. Cold start da API (a principal — container Spring Boot, maior impacto).
+#    O log group da API é EXPLÍCITO (/aws/lambda/ai-r-coffee-api), não o nome físico.
 aws logs filter-log-events \
-  --log-group-name /aws/lambda/<ApiFunction> \
+  --log-group-name /aws/lambda/ai-r-coffee-api \
   --filter-pattern "REPORT" \
   --start-time $(($(date +%s)-3600))000 \
   --query 'events[].message' \
@@ -98,7 +101,7 @@ aws logs filter-log-events \
 
 # 4. Alternativa via CloudWatch Logs Insights (agregado, mais legível)
 aws logs start-query \
-  --log-group-name /aws/lambda/<ApiFunction> \
+  --log-group-name /aws/lambda/ai-r-coffee-api \
   --start-time $(($(date +%s)-3600)) \
   --end-time $(date +%s) \
   --query-string 'filter @type = "REPORT" | parse @message "Init Duration: * ms" as init | stats min(init), avg(init), pct(init, 90), max(init) by bin(1h)' \
@@ -113,7 +116,7 @@ aws logs start-query \
 
 ## 6. Riscos / pendências
 
-- **Sem SnapStart na API** (container, 2048 MB, Spring Boot): cold start **medido em ~10,0 s** (init no teto de 10 s do Lambda). Mitigação aplicada no `Dockerfile.lambda` (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`); **reimplantar** (`cdk deploy`) para observar o efeito. `provisioned concurrency` segue como opção **documentada** (não habilitada — custo), caso os 10 s sejam inaceitáveis.
+- **Sem SnapStart na API** (container, 2048 MB, Spring Boot): cold start **medido em ~9,5 s** após re-deploy com o tuning JVM do `Dockerfile.lambda` (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`) — antes ~10,0 s (init no teto de 10 s do Lambda, com `Status: timeout`). `provisioned concurrency` segue como opção **documentada** (não habilitada — custo), caso os ~9,5 s ainda sejam inaceitáveis.
 - **Tudo aponta para `$LATEST`**: qualquer deploy substitui o comportamento em produção sem alias/blue-green. Risco de rollback trabalhoso.
 - **`PreSignUpTrigger` com defaults** (128 MB / 3 s) — inline e trivial, baixo risco, mas vale documentar.
 - **`/{proxy+}` ANY** expõe toda a superfície da API no mesmo gateway; o `/webhook/stripe` depende do `permitAll` do Spring Security (assinatura validada) — risco de má configuração de assinatura afeta checkout.
