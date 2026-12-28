@@ -61,8 +61,11 @@ SNS "ai-r-coffee-orders" (fan-out, rawMessageDelivery: true)
 
 ## 5. Cold start — medição
 
-**Status AWS:** sem credenciais configuradas no ambiente de execução
-(`aws sts get-caller-identity` → `NoCredentials`). Valores reais **não medidos** aqui.
+**Status AWS (medido em 2026-12-28, perfil `aluno`, conta `023191570784`):** o
+`Init Duration` da `ApiFunction` é **~10,0 s** (min 9.999 ms / média 9.999,7 ms /
+max 10.000,2 ms, n=12 cold starts em 7 dias) — a fase `init` **atinge o teto de
+10 s do Lambda** (`INIT_REPORT ... Status: timeout` em todas as amostras).
+`Max Memory Used` ≈ 330–360 MB (dos 2.048 MB alocados).
 
 ### Procedimento exato para o usuário (rodar com credenciais)
 
@@ -110,7 +113,7 @@ aws logs start-query \
 
 ## 6. Riscos / pendências
 
-- **Sem SnapStart na API** (container, 2048 MB, Spring Boot): cold start potencialmente alto (vários segundos). Considerar `provisioned concurrency` ou aceitar o custo. Medição pendente (item 5).
+- **Sem SnapStart na API** (container, 2048 MB, Spring Boot): cold start **medido em ~10,0 s** (init no teto de 10 s do Lambda). Mitigação aplicada no `Dockerfile.lambda` (`-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`); **reimplantar** (`cdk deploy`) para observar o efeito. `provisioned concurrency` segue como opção **documentada** (não habilitada — custo), caso os 10 s sejam inaceitáveis.
 - **Tudo aponta para `$LATEST`**: qualquer deploy substitui o comportamento em produção sem alias/blue-green. Risco de rollback trabalhoso.
 - **`PreSignUpTrigger` com defaults** (128 MB / 3 s) — inline e trivial, baixo risco, mas vale documentar.
 - **`/{proxy+}` ANY** expõe toda a superfície da API no mesmo gateway; o `/webhook/stripe` depende do `permitAll` do Spring Security (assinatura validada) — risco de má configuração de assinatura afeta checkout.
