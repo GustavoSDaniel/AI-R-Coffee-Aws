@@ -1,7 +1,7 @@
 # Arquitetura — Mapeamento de infra (Fase 0)
 
 > Registro do mapeamento de stacks/Lambdas/filas + procedimento de medição de cold start.
-> Fonte autoritativa: `infra/lib/*.ts` e `infra/bin/infra.ts` (branch `fix/feedback-avaliacao`).
+> Fonte autoritativa: `infra/lib/*.ts` e `infra/bin/infra.ts` (branch `main`).
 > Data do mapeamento: 2026-12-23.
 
 ## 1. Stacks CDK (5)
@@ -117,4 +117,4 @@ aws logs start-query \
 - **Tudo aponta para `$LATEST`**: qualquer deploy substitui o comportamento em produção sem alias/blue-green. Risco de rollback trabalhoso.
 - **`PreSignUpTrigger` com defaults** (128 MB / 3 s) — inline e trivial, baixo risco, mas vale documentar.
 - **`/{proxy+}` ANY** expõe toda a superfície da API no mesmo gateway; o `/webhook/stripe` depende do `permitAll` do Spring Security (assinatura validada) — risco de má configuração de assinatura afeta checkout.
-- **Branch** `fix/feedback-avaliacao` criada pelo DevOps (SOF-6) a partir de `aws-migration`; working tree com apenas `CLAUDE.md` e `docs/ARCHITECTURE.md` não rastreados (pertencentes ao Arquiteto).
+- **Branch**: o mapeamento desta Fase 0 foi consolidado na branch `main` (a antiga `fix/feedback-avaliacao` foi integrada).

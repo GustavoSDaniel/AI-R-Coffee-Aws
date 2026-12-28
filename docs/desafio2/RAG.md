@@ -40,7 +40,7 @@ borda sem inflar o número de chunks.
 |---|---|
 | `sobre-a-loja.md` | manual (o que a loja faz: login, carrinho, Stripe, e-mail) |
 | `compras-e-pagamento.md` | manual (checkout, pagamento via Stripe, idempotência) |
-| `entrega-trocas-e-devolucoes.md` | manual — políticas ausentes marcadas `[CONFIRMAR]` |
+| `trocas-e-devolucoes.md` | manual — políticas ausentes marcadas `[CONFIRMAR]` |
 | `guia-de-cafes-e-preparo.md` | manual — conhecimento geral, sem alegação de marca |
 | `catalogo-e-categorias.md` | **gerado** por `npm run rag:catalog` (nunca editar) |
 
