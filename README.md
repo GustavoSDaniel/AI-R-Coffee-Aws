@@ -55,7 +55,23 @@ Os componentes de IA são módulos **TypeScript** novos (`enrichment/`, `search/
     └──► [SQS notify-customer] ──► [Lambda send-email]     (e-mail via SES)
 ```
 
-### 2.3 Fluxos de IA (Desafio 2)
+### 2.3 Testando o pagamento (Stripe em modo de teste)
+
+O checkout usa **Stripe em modo de teste** — nenhum valor é realmente cobrado. Para avaliar o fluxo de compra, use os cartões de teste oficiais do Stripe:
+
+| Cenário | Número do cartão |
+|---|---|
+| **Aprovado** (Visa) | `4242 4242 4242 4242` |
+| **Recusado** (*declined*) | `4000 0000 0000 0002` |
+| **Autenticação 3DS necessária** | `4000 0000 0000 3220` |
+
+Demais campos do formulário de cartão:
+
+- **Validade:** qualquer data futura (ex.: `12/30`).
+- **CVC:** quaisquer 3 dígitos (ex.: `123`).
+- **CEP / Nome:** qualquer valor válido (ex.: `14400-000` / `Teste Avaliador`).
+
+### 2.4 Fluxos de IA (Desafio 2)
 
 ```
 Busca    [Frontend] ── GET /api/v1/search ──► [Lambda search] ──► Bedrock Titan V2 (embedding)
@@ -371,7 +387,7 @@ npx cdk deploy --all -c alertEmail=voce@exemplo.com -c sesFromEmail=no-reply@exe
 RAG_KB_ID=<KnowledgeBaseId> RAG_DATA_SOURCE_ID=<DataSourceId> npm run rag:sync
 ```
 
-Outputs do deploy incluem: URL do CloudFront (loja), `ApiUrl` (API Gateway), `KnowledgeBaseId`/`DataSourceId` (RAG). Configure o webhook do Stripe no painel (URL `https://<api-gateway-id>.execute-api.us-east-1.amazonaws.com/webhook/stripe`, eventos `checkout.session.completed` e `payment_intent.succeeded`). Cartões de teste no modo Stripe test: `4242 4242 4242 4242` (aprova) etc. — ver `frontend/README.md`.
+Outputs do deploy incluem: URL do CloudFront (loja), `ApiUrl` (API Gateway), `KnowledgeBaseId`/`DataSourceId` (RAG). Configure o webhook do Stripe no painel (URL `https://<api-gateway-id>.execute-api.us-east-1.amazonaws.com/webhook/stripe`, eventos `checkout.session.completed` e `payment_intent.succeeded`). Cartões de teste do Stripe (modo test): ver §2.3.
 
 > **Cold start da API (medido):** a `ApiFunction` (Spring Boot em container) inicia em **~10,0 s** — a fase `init` atinge o teto de 10 s do Lambda (`Status: timeout`). O `Dockerfile.lambda` já aplica `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`; reimplante com `cdk deploy` para observar a redução. `provisioned concurrency` é uma opção documentada (não habilitada por custo). Ver `docs/ARCHITECTURE.md` §5.
 
